@@ -3,7 +3,7 @@
   python tools/build.py            dist/ に、公開する形で作る
   python tools/build.py --alone    題名をえらぶページなしで、題材だけを作る
 """
-import argparse, json, os, shutil
+import argparse, hashlib, json, os, re, shutil
 import content, font, furigana
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +15,19 @@ def write(path, s):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8') as f:
         f.write(s)
+
+
+def stamp(out, *names):
+    """names のファイルの中の、同じ場所のファイルへの参照に、中身から作った印を付ける。
+    更新したあと、ブラウザに残った古いファイルと新しいファイルが混ざらないようにするため"""
+    for name in names:
+        path = f'{out}/{name}'
+        s = open(path, encoding='utf-8').read()
+
+        def mark(m):
+            f = f'{out}/{m[2]}'
+            return m[0] if not os.path.exists(f) else f"{m[1]}{m[2]}?v={hashlib.sha256(open(f, 'rb').read()).hexdigest()[:8]}{m[3]}"
+        write(path, re.sub(r"""(["'(])([\w/-]+\.(?:js|css|woff2))(["')])""", mark, s))
 
 
 def data_js(d):
@@ -53,6 +66,8 @@ def subject(t, out, top):
     write(f'{out}/kana.js', kana)
     write(os.path.join(ROOT, 'build', t['id'], 'truth.json'), J(truth))
     font.subset(heading_chars(d, app, html), f'{out}/fonts')
+    if top:
+        stamp(out, 'style.css', 'app.js', 'index.html')
     print(t['name'], len(d['by']), '枚')
     return d
 
@@ -81,6 +96,7 @@ def main():
         write(f'{a.out}/index.html', html)
         write(f'{a.out}/top.css', read('top/top.css'))
         font.subset('それで？' + ''.join(t['name'] for t in titles), f'{a.out}/fonts')
+        stamp(a.out, 'top.css', 'index.html')
 
 
 if __name__ == '__main__':
