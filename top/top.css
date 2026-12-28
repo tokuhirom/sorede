@@ -15,7 +15,7 @@ a.t:active{transform:translateY(5px);box-shadow:0 1px 0 #0008,inset 0 0 0 3px #f
 .t small{display:block;font-size:15px;line-height:1.9}
 .t.soon{min-height:104px;opacity:.5;box-shadow:none;border:3px dashed #ffffff90}
 .t.soon svg{width:64px;height:64px}.t.soon b{font-size:28px}
-rt{font:700 11px/1.2 "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif}
+ruby{ruby-align:center}rt{font:700 11px/1.2 "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif}
 .f1{fill:var(--m1)}.f2{fill:var(--m2)}.f3{fill:var(--m3)}
 .s1,.s2,.s3{fill:none;stroke-linecap:round;stroke-linejoin:round}.s1{stroke:var(--m1)}.s2{stroke:var(--m2)}.s3{stroke:var(--m3)}
 @media (prefers-reduced-motion:no-preference){a.t{transition:transform .08s}a.t svg{animation:sway 3.2s ease-in-out infinite}@keyframes sway{50%{transform:rotate(3deg) translateY(-4px)}}}

@@ -45,7 +45,7 @@ const INTO={};EV.forEach(v=>v.n.forEach(x=>(INTO[x[0]]??=[]).push([v,x])));
 const strand=x=>x[0]?(x[3]||pick(BY[x[0]],'all')):'';
 const chip=x=>{const l=LENS[strand(x)];return l?`<i style="--c:${l[1]};--k:${l[2]}">${l[0]}</i>`:''};
 const hooks=(v,skip,tail='')=>{const L=v.n.map((x,j)=>[x,j]).filter(([x])=>!skip?.has(x[0]));if(!L.length)return tail&&`<div class="hk">${tail}</div>`;const [m,...o]=L;
- return `<div class="hk"><button type="button" class="hm" data-hk="${v.i}.${m[1]}">${chip(m[0])}<span>${m[0][1]}</span>${arrow}</button>${o.length?`<div class="ho" aria-label="ほかの筋">${o.map(([x,j])=>`<button type="button" data-hk="${v.i}.${j}">${chip(x)}${x[1]}</button>`).join('')}</div>`:''}${tail}</div>`};
+ return `<div class="hk"><button type="button" class="hm" data-hk="${v.i}.${m[1]}">${chip(m[0])}<span>${m[0][1]}</span>${arrow}</button>${o.length?`<div class="ho" aria-label="ほかの筋">${o.map(([x,j])=>`<button type="button" data-hk="${v.i}.${j}">${chip(x)}<span>${x[1]}</span></button>`).join('')}</div>`:''}${tail}</div>`};
 const KIND={d:'伝説',r:'諸説'};
 const moreOf=v=>v.mo?`<div class="mo">${v.fig?MOFIG[v.fig]():''}<dl>${v.mo.map(([a,b])=>`<dt>${a}</dt><dd>${mark(b,v.i,4)}</dd>`).join('')}</dl></div>`:'';
 const extraOf=v=>v.kd==='r'?`<div class="th"><p>${v.th.length>2?'あなたは、どれ派?':'あなたは、どっち派?'}</p>${v.th.map(([n,s,t],j)=>`<button type="button" data-v="${v.i}.${j}" aria-pressed="${S.v[v.i]===j}"><b>${n}</b><em>${s}</em><span>${t}</span></button>`).join('')}<p class="nt">${v.src}</p></div>`:'';
@@ -172,11 +172,11 @@ function ask(){
  if(x.k==='who'){const o=shuf(x.o);return {q:`${x.q}は、だれの名乗り?`,o:o.map(t=>({t})),a:o.indexOf(x.o[0]),why,e:v}}
  return {q:`ほんと? ${x.q}。`,two:1,o:[{t:'ほんと'},{t:'うそ'}],a:x.a?0:1,why,e:v}}
 function quiz(keep){if(!keep)streak=0;Qz=ask();
- feed.innerHTML=`<section class="c qz on" style="--bg:#1b2a6b;--fg:#fff"><div class="in"><p class="stz"><b>${streak}</b>連続正解<span>最高 ${S.best}</span></p><p class="qq">${Qz.q}</p><div class="qs">${Qz.two?'<div class="two">':''}${Qz.o.map((o,i)=>`<button type="button" data-a="${i}">${o.v?svg(o.v.m):o.k?svg(o.k):''}<span${Qz.two?' style="flex:none"':''}>${o.t}</span></button>`).join('')}${Qz.two?'</div>':''}</div></div></section>`;feed.scrollTop=0;cur=null}
+ feed.innerHTML=`<section class="c qz on" style="--bg:#1b2a6b;--fg:#fff"><div class="in"><p class="stz"><b>${streak}</b><em>連続正解</em><span>最高 ${S.best}</span></p><p class="qq">${Qz.q}</p><div class="qs">${Qz.two?'<div class="two">':''}${Qz.o.map((o,i)=>`<button type="button" data-a="${i}">${o.v?svg(o.v.m):o.k?svg(o.k):''}<span${Qz.two?' style="flex:none"':''}>${o.t}</span></button>`).join('')}${Qz.two?'</div>':''}</div></div></section>`;feed.scrollTop=0;cur=null}
 function answer(i){if(Qz.done)return;Qz.done=1;const ok=i===Qz.a,c=feed.firstElementChild,was=streak;
  c.querySelectorAll('[data-a]').forEach((b,j)=>{b.classList.add(j===Qz.a?'ok':'ng');const v=Qz.o[j].v;if(v)b.insertAdjacentHTML('beforeend',`<em>${v.y}</em>`);b.disabled=true});
  if(ok){streak++;if(streak>S.best){S.best=streak;save()}confetti(c,Math.min(12+streak*3,40));buzz(streak%5?15:[15,40,15,40,30])}else{streak=0;buzz(60)}
- c.querySelector('.stz').innerHTML=`<b>${streak}</b>連続正解<span>最高 ${S.best}</span>`;
+ c.querySelector('.stz').innerHTML=`<b>${streak}</b><em>連続正解</em><span>最高 ${S.best}</span>`;
  const t=ok?(streak%5===0?`${streak}連続!`:rnd(['正解!','お見事!','その通り!'])):(was>1?`残念、${was}連続でストップ`:'残念!');
  c.querySelector('.qs').insertAdjacentHTML('afterend',`<div class="an" role="status"><strong>${t}</strong><p>${Qz.why()}</p></div>${hooks(Qz.e)}<div class="again"><button class="btn big" type="button" data-nextq>次の問題</button></div>`);
  c.querySelector('[data-nextq]').focus({preventScroll:true});fit(c);const n=c.querySelector('.in');n.scrollTo({top:n.scrollHeight,behavior:calm.matches?'auto':'smooth'})}

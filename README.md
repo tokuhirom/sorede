@@ -6,7 +6,7 @@
 - <https://tokuhirom.github.io/sorede/> 題名をえらぶ
 - <https://tokuhirom.github.io/sorede/japan/> それで？ 日本史
 
-世界史は準備中です。
+世界史は準備中です。直すときの方針は [AGENTS.md](AGENTS.md) にあります。
 
 ## 動かす
 
