@@ -7,7 +7,7 @@ export const ROOT = path.resolve(import.meta.dirname, '..');
 export const ID = process.env.TITLE || 'japan';
 const DIR = path.join(ROOT, 'dist', ID);
 export const file = f => fs.readFileSync(path.join(DIR, f), 'utf8');
-const INNER = 'EV,ERAS,TERMS,QUIZ,LENS,TITLE,RANKS,fit,enter,setKid,openWord,ruby,Sv:()=>S';
+const INNER = 'EV,ERAS,TERMS,QUIZ,LENS,TITLE,fit,enter,setKid,openWord,ruby,Sv:()=>S';
 
 export function open({reduced = true, url = 'https://example.com/sorede/japan/', referrer} = {}) {
   const errs = [], html = file('index.html').replace(/<script src.*?<\/script>|<link rel.*?>/g, '');

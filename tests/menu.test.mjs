@@ -38,3 +38,18 @@ test('題名をえらぶページへ戻れる', async () => {
   assert.equal(p.d.querySelector('#home').getAttribute('aria-label'), '題名をえらぶ画面へ');
   let n = 0; p.w.history.back = () => n++; p.tap('#home'); assert.equal(n, 1);
 });
+
+test('まだ見てない割合を出し、まだのカードだけをめくれる', async () => {
+  const p = open(), {d, tap, see, cards, w} = p, {EV} = p.$in, S = p.$in.Sv(), all = EV.length, pct = () => d.querySelector('.foot .yt')?.textContent;
+  p.$in.setKid(false); await p.go('menu'); assert.equal(pct(), undefined, '見はじめるまでは出さない');
+  S.seen[EV[0].i] = 1; await p.go('menu'); assert.equal(pct(), 'まだ見てない 99%', '1枚見たら100%にしない');
+  tap('.foot .yt'); await p.tick(60); assert.equal(p.mode(), 'lens'); assert.equal(p.hash(), '#unseen');
+  assert.equal(cards().length, all - 1); assert.ok(!p.ids().includes(String(EV[0].i)));
+  see(cards()[1]); await p.tick(600); assert.ok(S.seen[cards()[1].dataset.i]); assert.equal(cards().length, all - 1, '見たカードも、めくっている間は残る');
+  w.history.back(); await p.tick(60); assert.equal(p.mode(), 'menu');
+  tap('.op.main'); await p.tick(60); assert.equal(p.hash(), '#unseen', 'つづきから'); w.history.go(-2); await p.tick(120);
+  for (const v of EV) S.seen[v.i] = 1; delete S.seen[EV.at(-1).i];
+  await p.go('pick'); assert.equal(d.querySelector('.ln[data-go=all] em').textContent, '1%', '1枚残っていれば0%にしない');
+  S.seen[EV.at(-1).i] = 1; await p.go('menu'); assert.equal(pct(), undefined); assert.ok(d.querySelector('.foot').textContent.includes('ぜんぶ見た'));
+  assert.deepEqual(p.errs, []);
+});

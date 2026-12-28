@@ -42,7 +42,7 @@ python3 -m http.server -d dist     # http://localhost:8000/ で見る
 | `terms.txt` | 本文で押せることば: `語=別の書き方\|よみ\|つながるカードの番号\|説明` |
 | `quiz.json` | 「ほんと?」などの問題。「どっちが先?」は、カードの年から自動で作る |
 | `yomi_fix.txt` `yomi_one.txt` `yomi_extra.txt` | ふりがなの直し |
-| `theme.js` | 題名、切り口、色、位など |
+| `theme.js` | 題名、切り口、色など |
 | `figures.js` `figures.css` `map.json` | 図と地図 |
 | `icons.json` | カードの絵。100×100 の SVG の中身 |
 | `sources.json` | 資料の一覧。「ずかん」の終わりに出る |

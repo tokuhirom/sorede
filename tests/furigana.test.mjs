@@ -40,6 +40,7 @@ for (const kid of [true, false]) test(kid ? '小学生モード' : '大人モー
   d.querySelector('#word').innerHTML = '';
   await p.go('quiz');
   for (let i = 0; i < 120; i++) { tap('.qs [data-a]'); await tick(0); check(d.querySelector('#feed')); tap('[data-nextq]') }
+  p.$in.Sv().seen[p.$in.EV[0].i] = 1; // 「まだ見てない」が出るように
   for (const m of ['menu', 'pick', 'zukan', 'gacha']) { await p.go(m); check(d.body) }
   assert.ok(n > 3000, `比べた文 ${n}`);
   assert.deepEqual([...miss], [], 'ふりがながない');

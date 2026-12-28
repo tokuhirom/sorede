@@ -1,4 +1,4 @@
-/* 日本史の設定: 題名、切り口、時代の色、位、クイズの対象など。
+/* 日本史の設定: 題名、切り口、時代の色、クイズの対象など。
    カードの番号は、data.js の i(tools/build.py が並び順に付ける番号)と同じ */
 const TITLE={name:'日本史',yomi:'にほんし',icon:'helmet',flowIcon:'bigwave',doneIcon:'sun',
  done:['1万6500年、','完走。'],splash:'ほとんど、縄文。',find:'道灌、こうとく、ゾウ…',
@@ -19,7 +19,7 @@ const LENS={
  leg:['謎','#3f1fa3','#ffffff','うそ? ほんと?'],
  old:['今昔','#0b6472','#ffffff','習ったのとちがう?'],
 };
-const HASH={menu:'menu',pick:'pick',zukan:'zukan',flow:'flow',all:'all',pol:'politics',land:'land',tax:'tax',world:'world',cul:'culture',dis:'disaster',ppl:'people',leg:'mystery',old:'then-and-now',gacha:'gacha',quiz:'quiz'};
+const HASH={menu:'menu',pick:'pick',zukan:'zukan',flow:'flow',all:'all',yet:'unseen',pol:'politics',land:'land',tax:'tax',world:'world',cul:'culture',dis:'disaster',ppl:'people',leg:'mystery',old:'then-and-now',gacha:'gacha',quiz:'quiz'};
 /* 絵の色は、明るい地のときだけ組み替える */
 const ICONC={tax:'--m1:#fff;--m2:#e5352b;',ppl:'--m1:#fff;--m2:#ffe14d;',dis:'--m2:#ff7a1a;--m3:#000;'};
 const ERAC={jomon:['#f26a1b','#14121a','pot'],yayoi:['#ffcb1f','#14121a','rice','--m2:#e5352b;'],kofun:['#0b7a43','#fff','kofun'],asuka:['#6d1f9c','#fff','pagoda'],
@@ -28,8 +28,6 @@ const ERAC={jomon:['#f26a1b','#14121a','pot'],yayoi:['#ffcb1f','#14121a','rice',
  taisho:['#ff93b8','#14121a','radio','--m2:#d3261d;'],showa1:['#3f3c47','#fff','candle'],showa2:['#ff6a4d','#14121a','bullet'],heisei:['#19bcd6','#14121a','phone']};
 const RULE={mura:'ムラとクニ',court:'天皇と貴族',samurai:'武士',state:'近代の政府',people:'国民が主役'};
 
-// 位: [見つけた枚数, 名前, 説明]
-const RANKS=[[0,'足軽','歩いて戦う兵'],[5,'御家人','将軍の家来'],[20,'地頭','村をまかされた武士'],[50,'守護','一つの国をまかされた武士'],[100,'管領','将軍をすぐそばで助ける人'],[180,'将軍','武士のトップ'],[Infinity,'天下人','国じゅうをまとめた人']];
 const NOTWORD=['外国人','中国人','蝦夷地']; // 「国人」と取りちがえない
 // 切り口えらびの絵
 const LICO={pol:'seal',land:'rice',tax:'bale',world:'ship',cul:'brush',dis:'fire',ppl:'face',leg:'oni',old:'book',all:'scroll'};

@@ -11,16 +11,18 @@ const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l
 /* ---- データの下ごしらえ ---- */
 const EV=[],BY={};
 ERAS.forEach((e,n)=>{e.n=n;e.ev.forEach(v=>{v.e=e;v.l=Object.keys(v.x);EV.push(v);BY[v.i]=v})});
-const TOTAL=EV.length+ERAS.length;
-RANKS.at(-1)[0]=TOTAL; // いちばん上の位は、全部見つけた人
+const TOTAL=EV.length;
+LENS.yet=['まだ','#14121a','#ffffff']; // まだ見てないカードだけをめくる
 const RAR=['','定番','通好み','激レア'];
 
 /* ---- 記録(この端末だけ) ---- */
-let S={seen:{},era:{},best:0,at:{},v:{}};
+let S={seen:{},best:0,at:{},v:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const count=()=>EV.reduce((a,v)=>a+(S.seen[v.i]?1:0),0)+ERAS.reduce((a,e)=>a+(S.es?.[e.n]?1:0),0);
-const rank=n=>RANKS.filter(r=>n>=r[0]).at(-1)[1];
+const seenIn=a=>a.filter(v=>S.seen[v.i]).length,count=()=>seenIn(EV);
+/* まだ見てない割合。1枚でも残っていれば0%にせず、1枚でも見ていれば100%にしない */
+const yet=(n,all)=>n>=all?0:n?Math.min(99,Math.max(1,Math.round((all-n)/all*100))):100;
+let YET=null; // 「まだ」でめくっている間のカード。見たそばから消えないように、始めたときに決める
 
 let tt;const toast=t=>{const b=$('#toast');b.textContent=t;b.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>b.classList.remove('on'),1700)};
 const buzz=p=>{try{navigator.vibrate&&!calm.matches&&navigator.vibrate(p)}catch{}};
@@ -38,8 +40,8 @@ function mark(s,id,max=6){ // 1つの文では、同じ語は初めの1回だけ
 const title=v=>v.t+(v.ys?`<small>${v.yo}</small>`:'');
 const headline=(h,t='h2')=>`<${t}${h.length>3||h.some(x=>x.length>8)?' class="l"':''}>${h.map(x=>`<span>${x}</span>`).join('')}</${t}>`;
 const look=l=>`--bg:${LENS[l][1]};--fg:${LENS[l][2]};${ICONC[l]||''}`;
-const has=(v,m)=>m==='all'||(m==='old'?!!v.old:!!v.x[m]);
-const pick=(v,l)=>v.x[l]?l:(l==='all'&&v.d?v.d:l==='all'&&v.p&&v.x.ppl?'ppl':v.l[0]);
+const has=(v,m)=>m==='all'||(m==='yet'?!!YET?.has(v.i):m==='old'?!!v.old:!!v.x[m]);
+const pick=(v,l)=>l==='yet'?pick(v,'all'):v.x[l]?l:(l==='all'&&v.d?v.d:l==='all'&&v.p&&v.x.ppl?'ppl':v.l[0]);
 /* ヒキ: v.n=[[先,問い,答え,切り口?],…]。最初の1つを大きく、ほかの筋は横にならべる */
 const INTO={};EV.forEach(v=>v.n.forEach(x=>(INTO[x[0]]??=[]).push([v,x])));
 const strand=x=>x[0]?(x[3]||pick(BY[x[0]],'all')):'';
@@ -95,11 +97,10 @@ function enter(c){
  const i=c.dataset.i,e=c.dataset.era;
  if(c.dataset.k!=null||c.dataset.end!=null)trailAt(c);
  if(i){const v=BY[i];if(mode!=='gacha')S.last={m:LENS[mode]?mode:'all',i:+i};S.at[mode]=+i;seenT=setTimeout(()=>see(v),500)}
- else if(e!=null){const n=+e,E=ERAS[n];S.at.flow=n;S.last={e:n};if(!S.es?.[n])seenT=setTimeout(()=>got(()=>(S.es??={})[n]=1),500);if(n&&!S.era[n-1]){S.era[n-1]=1;toast(`${ERAS[n-1].name} クリア ${n}/${ERAS.length}`);buzz(12)}save()}
- else if(c.dataset.dg==='done'){S.last=null;save();const z=ERAS.length-1;if(!S.era[z]){S.era[z]=1;save()}confetti(c,30);buzz([20,40,20])}
+ else if(e!=null){const n=+e,E=ERAS[n];S.at.flow=n;S.last={e:n};if(!S.es?.[n])seenT=setTimeout(()=>{(S.es??={})[n]=1;save()},500);save()}
+ else if(c.dataset.dg==='done'){S.last=null;save();confetti(c,30);buzz([20,40,20])}
 }
-function see(v){if(S.seen[v.i]){save();return}got(()=>S.seen[v.i]=1)}
-function got(f){const a=rank(count());f();save();const b=rank(count());if(a!==b){toast(`${b}に出世! ${RANKS.find(r=>r[1]===b)[2]}`);buzz([15,40,15]);cur&&confetti(cur)}}
+function see(v){S.seen[v.i]=1;save()}
 function watch(){io?.disconnect();cur=null;io=new IntersectionObserver(es=>{const m=es.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(m)enter(m.target)},{root:feed,threshold:[.51]});feed.querySelectorAll('.c').forEach(c=>io.observe(c))}
 function setTabs(){document.body.dataset.m=LENS[mode]?'lens':mode;$('#home').setAttribute('aria-label',playing()?'ひと休み':mode==='menu'?'題名をえらぶ画面へ':'メニューへ戻る')}
 const playing=()=>mode==='trail'||mode==='flow'||!!LENS[mode];
@@ -112,6 +113,7 @@ function pause(){const v=BY[cur?.dataset.i],f=mode==='flow',big=(d,t,c='')=>`<bu
  if(!sheet.open)sheet.showModal();sheet.scrollTop=0}
 const jump=sel=>{const c=feed.querySelector(sel);if(c){feed.scrollTop=c.offsetTop-feed.offsetTop;return true}};
 function show(m,target){
+ if(m==='yet'&&!(YET??=new Set(EV.filter(v=>!S.seen[v.i]||v.i===S.at.yet).map(v=>v.i))).size)m='menu';
  mode=m;setTabs();Tr=null;feed.style.scrollSnapType='none';
  if(m==='flow')feed.innerHTML=ERAS.map(eraCard).join('')+done();
  else if(LENS[m]){let h='';
@@ -131,22 +133,22 @@ const at=m=>m==='flow'?(S.at.flow!=null?`[data-era="${S.at.flow}"]`:''):LENS[m]&
 function toMenu(){const d=depth();wipe('#d3261d');buzz(8);if(d>0){history.go(-d);setTimeout(()=>{if(mode!=='menu')show('menu')},350)}else show('menu')}
 
 /* ---- メニュー ---- */
-function resume(){let l=S.last;if(l===undefined&&count()&&S.at.flow!=null)l={e:S.at.flow};if(!l)return null;
+function resume(){let l=S.last;if(l===undefined&&S.at.flow!=null)l={e:S.at.flow};if(!l)return null;
  if(l.e!=null)return {m:'flow',sel:`[data-era="${l.e}"]`,t:ERAS[l.e].name};const v=BY[l.i];return v?{m:LENS[l.m]?l.m:'all',sel:`[data-i="${v.i}"]`,t:v.t}:null}
 /* 題名をえらぶページ(data-top)へ。そこから来たのなら、来た道を戻る */
 function toTop(){const u=new URL(document.documentElement.dataset.top,location.href).href;if(document.referrer===u&&!depth())history.back();else location.href=u}
-function menu(){cur=null;const n=count(),k=resume(),nx=RANKS.find(x=>x[0]>n),lo=RANKS.filter(x=>x[0]<=n).at(-1)[0];
+function menu(){cur=null;const n=count(),k=resume(),y=yet(n,TOTAL);
  const op=(d,t,sub='',c='')=>`<button type="button" class="op ${c}" ${d}><b>${t}</b>${sub?`<small>${sub}</small>`:''}</button>`;
  feed.innerHTML=`<section class="c menu on" data-dg="menu"><div class="in"><h1>それで？<span><ruby>${TITLE.name}<rt>${TITLE.yomi}</rt></ruby></span></h1><div class="pic">${svg(TITLE.icon)}</div>
 <div class="ops">${k?op('data-play="go"','つづきから',k.t,'main')+op('data-play="pick"','切り口をえらぶ'):op('data-play="pick"','はじめる','','main')}${op('data-play="gacha"','ガチャ','','h')}${op('data-play="quiz"','クイズ',S.best?`最高 ${S.best}連続`:'','h')}${op('data-play="zukan"','ずかん',n?`${n}/${TOTAL}`:'')}</div>
-${S.kid==null&&!n?'':`<div class="foot">${n?`<p><span>いまの位は <b>${rank(n)}</b></span><i style="--p:${nx?Math.round((n-lo)/(nx[0]-lo)*100):100}%"></i></p>`:'<p></p>'}<button type="button" data-lv aria-label="モードを変える。いまは${S.kid?'小学生モード':'大人モード'}">${S.kid?'小学生モード':'大人モード'}</button></div>`}</div></section>`;fit(feed.firstElementChild)}
+${S.kid==null&&!n?'':`<div class="foot">${!n?'<p></p>':y?`<button type="button" class="yt" data-play="yet">まだ見てない <b>${y}%</b></button>`:'<p>ぜんぶ見た</p>'}<button type="button" data-lv aria-label="モードを変える。いまは${S.kid?'小学生モード':'大人モード'}">${S.kid?'小学生モード':'大人モード'}</button></div>`}</div></section>`;fit(feed.firstElementChild)}
 /* 切り口をえらぶ: ここで選んだ切り口のカードだけをめくる */
-function pickLane(){cur=null;const T=(k,b,t,i,c,f,x='')=>`<button type="button" class="ln ${x}" data-go="${k}" style="--c:${c};--k:${f};${ICONC[k]||''}">${svg(i)}<span><b>${b}</b><small>${t}</small></span></button>`;
- feed.innerHTML=`<section class="c pk ov zk" data-dg="pick"><div class="in"><h2>切り口をえらぶ</h2>${T('flow','流れ',`はじめてなら、ここから。${ERAS.length}枚で一周`,TITLE.flowIcon,'#ffd21e','#14121a','top').replace('--c:','--m1:#1457e0;--m2:#fff;--c:')}<div class="lns">${[...Object.keys(LENS).slice(1),'all'].map(k=>T(k,k==='all'?'ぜんぶ':LENS[k][0],LENS[k][3]||'時代の順に',LICO[k],LENS[k][1],LENS[k][2])).join('')}</div></div></section>`}
+function pickLane(){cur=null;const n=count(),T=(k,b,t,i,c,f,x='')=>`<button type="button" class="ln ${x}" data-go="${k}" style="--c:${c};--k:${f};${ICONC[k]||''}">${svg(i)}<span><b>${b}</b><small>${t}</small></span>${n?`<em>${yet(k==='flow'?ERAS.filter(e=>S.es?.[e.n]).length:seenIn(inLens(k)),k==='flow'?ERAS.length:inLens(k).length)}%</em>`:''}</button>`;
+ feed.innerHTML=`<section class="c pk ov zk" data-dg="pick"><div class="in"><h2>切り口をえらぶ</h2>${n?'<p class="yn">%は、まだ見てないカードの割合</p>':''}${T('flow','流れ',`はじめてなら、ここから。${ERAS.length}枚で一周`,TITLE.flowIcon,'#ffd21e','#14121a','top').replace('--c:','--m1:#1457e0;--m2:#fff;--c:')}<div class="lns">${[...Object.keys(LICO)].map(k=>T(k,k==='all'?'ぜんぶ':LENS[k][0],LENS[k][3]||'時代の順に',LICO[k],LENS[k][1],LENS[k][2])).join('')}</div></div></section>`}
 /* 読み方は、はじめて遊ぶときに1回だけ聞く */
 const lv=$('#lv');let after=null;
 function ask1(f){after=f;lv.innerHTML=`<div class="top"><h2>どっちで遊ぶ?</h2><button type="button" data-lx>閉じる</button></div><div class="lvs"><button type="button" data-kid="1" aria-pressed="${S.kid===true}"><b>小学生モード</b><span>短い文</span></button><button type="button" data-kid="0" aria-pressed="${S.kid===false}"><b>大人モード</b><span>くわしい文</span></button></div><p>あとからでも、メニューの右下で変えられる。</p>`;if(!lv.open)lv.showModal()}
-function play(m){const f=()=>{if(m==='go'){const k=resume();push(HASH.pick);fake=1;go(k.m,k.sel)}else go(m,'',{gacha:'#6d1f9c',quiz:'#1b2a6b',zukan:'#fff6dc',pick:'#ffd21e'}[m])};if(S.kid==null)ask1(f);else f()}
+function play(m){const f=()=>{if(m==='go'){const k=resume();push(HASH.pick);fake=1;go(k.m,k.sel)}else go(m,'',{gacha:'#6d1f9c',quiz:'#1b2a6b',zukan:'#fff6dc',pick:'#ffd21e',yet:'#14121a'}[m])};if(m==='yet'){YET=null;delete S.at.yet}if(S.kid==null)ask1(f);else f()}
 
 /* ---- ガチャ ---- */
 let last=[];
@@ -195,7 +197,7 @@ function endCard(last){
 function extend(){const k=Tr.st.length-1,x=nextOf(k);if(x&&x[0]){Tr.st.push({i:x[0],q:x[1],a:x[2],l:x[3]});add(trailCard(k+1))}else add(endCard(x))}
 function trailAt(c){
  if(c.dataset.end!=null){Tr.r=Tr.st.length-1;confetti(c,30);buzz([20,40,20]);return}
- const k=+c.dataset.k;if(k>Tr.r){Tr.r=k;const n=k+1;if(n>(S.tr||0)){S.tr=n;save()}if(n%5===0){toast(`${n}枚つながった!`);buzz([12,30,12]);if(n%10===0)confetti(c,24)}else buzz(10)}
+ const k=+c.dataset.k;if(k>Tr.r){Tr.r=k;const n=k+1;if(n>(S.tr||0)){S.tr=n;save()}buzz(10)}
  if(k===Tr.st.length-1&&!feed.querySelector('[data-end]'))extend();}
 const toCard=k=>{const c=feed.querySelector(`.c[data-k="${k}"]`);if(c)feed.scrollTo({top:c.offsetTop-feed.offsetTop,behavior:calm.matches?'auto':'smooth'})};
 function begin(st,from,at){const was=mode==='trail';if(mode==='zukan')keepZ();
@@ -252,7 +254,8 @@ let Z={top:0,open:null,q:''};
 const keepZ=()=>{const n=feed.querySelector('.zk .in');if(n)Z={top:n.scrollTop,open:[...feed.querySelectorAll('details[open]')].map(e=>e.dataset.z),q:$('#zq').value}};
 const inLens=k=>k==='all'?EV:EV.filter(v=>has(v,k));
 function zukan(){cur=null;const n=count();
- feed.innerHTML=`<section class="c zk ov" data-dg="zukan" style="--bg:#fff6dc;--fg:#14121a;--m1:#fff;--m2:#ffd21e;--m3:#14121a"><div class="in"><h2>ずかん</h2><p class="pg"><b>${n}</b>/${TOTAL}枚、見つけた<i style="--p:${n/TOTAL*100}%"></i></p>
+ feed.innerHTML=`<section class="c zk ov" data-dg="zukan" style="--bg:#fff6dc;--fg:#14121a;--m1:#fff;--m2:#ffd21e;--m3:#14121a"><div class="in"><h2>ずかん</h2><p class="pg">${n<TOTAL?`まだ見てない <b>${yet(n,TOTAL)}%</b>`:'<b>ぜんぶ見た</b>'}<small>${n}/${TOTAL}枚、見つけた</small><i style="--p:${n/TOTAL*100}%"></i></p>
+${n&&n<TOTAL?'<button type="button" class="btn big" data-play="yet">まだのカードを、めくる</button>':''}
 <input id="zq" type="search" placeholder="${TITLE.find}" aria-label="出来事・人物・ことば・よみがなでさがす" autocomplete="off"><div id="zl"></div></div></section>`;
  $('#zq').value=Z.q;zlist(Z.q);feed.querySelector('.zk .in').scrollTop=Z.top}
 function zlist(q=''){q=kana(q.trim());const box=$('#zl');
@@ -260,10 +263,10 @@ function zlist(q=''){q=kana(q.trim());const box=$('#zl');
  if(q){const c=EV.filter(v=>kana(v.t+v.y+v.h.join('')+Object.values(v.x).join('')+v.yo+(v.real||'')+(v.src||'')+(v.th||[]).join('')+(v.mo||[]).join('')+(v.kd?KIND[v.kd]:'')).includes(q)),W=TERMS.map((t,j)=>j).filter(j=>kana(TERMS[j][0].join('')+TERMS[j][1]).includes(q));
   c.sort((a,b)=>kana(b.t+b.yo).includes(q)-kana(a.t+a.yo).includes(q));
   box.innerHTML=`<p class="hit">${c.length||W.length?`カード ${c.length}枚、ことば ${W.length}語`:'見つかりませんでした。短いことばで試してください。'}</p><div class="tls">${c.slice(0,60).map(tile).join('')}</div>${W.length?`<h3>ことば</h3><div class="wds">${words(W.slice(0,20))}</div>`:''}`;return}
- const n=count(),nx=RANKS.find(x=>x[0]>n),op=k=>Z.open?.includes(k)?' open':'',W=TERMS.map((t,j)=>j).sort((a,b)=>TERMS[a][1].localeCompare(TERMS[b][1],'ja'));
+ const op=k=>Z.open?.includes(k)?' open':'',W=TERMS.map((t,j)=>j).sort((a,b)=>TERMS[a][1].localeCompare(TERMS[b][1],'ja'));
  const sec=(k,t,h)=>`<details data-z="${k}"${op(k)}><summary>${t}</summary>${h}</details>`;
- box.innerHTML=`<h3>時代でさがす</h3>${ERAS.map(e=>sec('e'+e.n,`<b>${e.name}</b><small>${e.ev.filter(v=>S.seen[v.i]).length}/${e.ev.length}</small>`,`<div class="tls">${e.ev.map(tile).join('')}</div>`)).join('')}
-<h3>そのほか</h3>${sec('w',`<b>ことばから引く</b><small>${W.length}語</small>`,`<div class="wds">${words(W)}</div>`)}${sec('r','<b>記録と位</b>',`<div class="stats"><p><b>${rank(n)}</b>いまの位</p><p><b>${S.best}</b>最高の連続正解</p><p><b>${S.tr||0}</b>最長のつながり</p></div>${nx?`<p>次は「${nx[1]}」。${nx[2]}。あと${nx[0]-n}枚。</p>`:''}<p>記録は、この端末のブラウザにだけ残ります。</p>`)}${sec('s','<b>伝説と諸説のあつかい</b>',`<p>「伝説」の印は、物語や言い伝えの話。「諸説」の印は、答えがまだ決まっていない話。ほかのカードにも、見方の分かれる所があれば「諸説あり」と付けるか、本文に書いた。時代の区切り方は、「流れ」の各カードの「時代の区切り方」に書いた。</p>`)}${sec('d','<b>おもな資料</b>',`<p>年代や逸話は、下の資料と、コトバンク、日本語版ウィキペディアで確かめた。</p><ul>${SOURCES.map(([a,b,u])=>`<li>${a}: <a href="${encodeURI(decodeURI(u))}" target="_blank" rel="noopener">${b}</a></li>`).join('')}</ul><p>海岸線は Natural Earth(パブリックドメイン)、見出しの字は Dela Gothic One(SIL Open Font License)。絵と図は、このページのために描いた。</p>`)}`}
+ box.innerHTML=`<h3>時代でさがす</h3>${ERAS.map(e=>sec('e'+e.n,`<b>${e.name}</b><small>${(y=>y?`まだ ${y}%`:'ぜんぶ見た')(yet(seenIn(e.ev),e.ev.length))}</small>`,`<div class="tls">${e.ev.map(tile).join('')}</div>`)).join('')}
+<h3>そのほか</h3>${sec('w',`<b>ことばから引く</b><small>${W.length}語</small>`,`<div class="wds">${words(W)}</div>`)}${sec('r','<b>記録</b>',`<div class="stats"><p><b>${S.best}</b>最高の連続正解</p><p><b>${S.tr||0}</b>最長のつながり</p></div><p>記録は、この端末のブラウザにだけ残ります。</p>`)}${sec('s','<b>伝説と諸説のあつかい</b>',`<p>「伝説」の印は、物語や言い伝えの話。「諸説」の印は、答えがまだ決まっていない話。ほかのカードにも、見方の分かれる所があれば「諸説あり」と付けるか、本文に書いた。時代の区切り方は、「流れ」の各カードの「時代の区切り方」に書いた。</p>`)}${sec('d','<b>おもな資料</b>',`<p>年代や逸話は、下の資料と、コトバンク、日本語版ウィキペディアで確かめた。</p><ul>${SOURCES.map(([a,b,u])=>`<li>${a}: <a href="${encodeURI(decodeURI(u))}" target="_blank" rel="noopener">${b}</a></li>`).join('')}</ul><p>海岸線は Natural Earth(パブリックドメイン)、見出しの字は Dela Gothic One(SIL Open Font License)。絵と図は、このページのために描いた。</p>`)}`}
 
 /* ---- ふりがな: どちらのモードでも、漢字すべてに ---- */
 /* 辞書 kana.js は、使うときだけ読む。いちばん長く合う語からふりがなを付ける */
