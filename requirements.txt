@@ -1,0 +1,2 @@
+janome==0.6.0
+fonttools[woff]==4.69.1

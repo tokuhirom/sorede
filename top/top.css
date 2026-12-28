@@ -1,0 +1,21 @@
+/* 見出し: Dela Gothic One (SIL Open Font License 1.1) を、使う字だけに絞ったもの */
+@font-face{font-family:Dela;src:url(fonts/dela-subset.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--ink:#14121a;--w:#fff;--y:#ffd21e}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--w);font:700 16px/1.6 "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif}
+main{min-height:100vh;min-height:100dvh;max-width:560px;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:26px}
+h1{font:400 clamp(52px,17vw,92px)/1 Dela,sans-serif;text-align:center;color:var(--y)}
+nav{display:grid;gap:16px}
+.t{--m1:#fff;--m2:#ffd21e;--m3:#14121a;display:flex;align-items:center;gap:16px;min-height:150px;padding:14px 20px;border-radius:22px;background:var(--c);color:var(--w);text-decoration:none;box-shadow:0 6px 0 #0008,inset 0 0 0 3px #ffffff30;-webkit-tap-highlight-color:transparent}
+a.t:active{transform:translateY(5px);box-shadow:0 1px 0 #0008,inset 0 0 0 3px #ffffff30}
+.t:focus-visible{outline:4px solid var(--y);outline-offset:3px}
+.t svg{width:104px;height:104px;flex:none;overflow:visible;transform:rotate(-5deg)}
+.t b{display:block;font:400 clamp(32px,10vw,46px)/1.5 Dela,sans-serif}
+.t small{display:block;font-size:15px;line-height:1.9}
+.t.soon{min-height:104px;opacity:.5;box-shadow:none;border:3px dashed #ffffff90}
+.t.soon svg{width:64px;height:64px}.t.soon b{font-size:28px}
+rt{font:700 11px/1.2 "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif}
+.f1{fill:var(--m1)}.f2{fill:var(--m2)}.f3{fill:var(--m3)}
+.s1,.s2,.s3{fill:none;stroke-linecap:round;stroke-linejoin:round}.s1{stroke:var(--m1)}.s2{stroke:var(--m2)}.s3{stroke:var(--m3)}
+@media (prefers-reduced-motion:no-preference){a.t{transition:transform .08s}a.t svg{animation:sway 3.2s ease-in-out infinite}@keyframes sway{50%{transform:rotate(3deg) translateY(-4px)}}}

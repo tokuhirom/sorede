@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja"{{top}}>
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="home" type="button" aria-label="メニュー"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M5 7h14M5 12h14M5 17h14"/><path class="p2" d="M15 5l-7 7 7 7"/></svg></button>
+<main id="feed" tabindex="-1"></main>
+<div id="step"><button type="button" id="up" aria-label="前のカード"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button type="button" id="down" aria-label="次のカード"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>
+<p id="toast" role="status" aria-live="polite"></p>
+<dialog id="sheet" aria-labelledby="sh">
+  <div class="top"><h2 id="sh"></h2><button type="button" id="close">つづける</button></div>
+  <div id="list"></div>
+</dialog>
+<dialog id="lv" aria-label="モードをえらぶ"></dialog>
+<dialog id="more" aria-label="くわしい話"></dialog>
+<dialog id="word" aria-label="ことばの説明"></dialog>
+<noscript><p>このページは JavaScript で動きます。設定で有効にしてから開いてください。</p></noscript>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

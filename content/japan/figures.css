@@ -1,0 +1,25 @@
+/* 日本史の図 */
+.tri{display:grid;gap:8px}
+.tri li{list-style:none;display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;background:var(--fg);color:var(--bg);border-radius:14px;padding:10px 14px}
+.tri b{font:400 48px/1 Dela,sans-serif}
+.tri span{font-weight:700;font-size:14.5px;line-height:1.5}
+.stk{display:grid;gap:7px}
+.stk div{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:8px;font-size:14px;font-weight:800}
+.stk p{display:flex;height:40px;border-radius:8px;overflow:hidden;background:#0002}
+.stk i{font-style:normal;display:grid;place-content:center;text-align:center;font-size:13px;line-height:1.15;overflow:hidden;white-space:nowrap}
+.wid{display:grid;gap:4px}
+.wid li{list-style:none;background:var(--fg);color:var(--bg);border-radius:0 99px 99px 0;margin-left:-18px;padding:4px 12px 4px 18px;font-weight:800;font-size:14px;line-height:1.25}
+.wid small{font-size:13px;font-weight:600;display:block}
+.pr{display:grid;gap:8px}
+.pr li{list-style:none;display:grid;grid-template-columns:1fr 24px 1.15fr;align-items:center;gap:6px;font-weight:700;font-size:14.5px;line-height:1.4}
+.pr li>*{border-radius:10px;padding:8px 10px}
+.pr span{background:#ffffff1f}.pr b{background:var(--y);color:var(--ink)}
+.pr svg{padding:0!important;width:22px;height:22px}
+.wall{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;line-height:1.2}
+.wall li{list-style:none}
+.wall b{font:400 1em/1.15 Dela,sans-serif;display:block}
+.wall small{font-size:13px;font-weight:800;display:block}
+.hok{display:grid;gap:3px}
+.hok li{list-style:none;display:flex;align-items:baseline;gap:12px}
+.hok b{font:400 1em/1.25 Dela,sans-serif}
+.hok small{font-size:13px;font-weight:800;white-space:nowrap}
