@@ -46,7 +46,7 @@ svg[viewBox="0 0 24 24"]{width:24px;height:24px;fill:none;stroke:currentColor;st
 #sheet{height:fit-content;max-height:88%}.pk h2,.zk h2{font:400 25px/44px Dela,sans-serif;margin:0}.pk h2 rt,.zk h2 rt{line-height:1}
 /* ずかん */
 .zk .in{overflow-y:auto}.zk[data-dg=zukan] .in{padding:12px 14px 30px}
-.pg{font-weight:800;font-size:15px}.pg b{font:400 32px/1 Dela,sans-serif}.pg small{display:block;font-size:14px}.pg i{background:linear-gradient(90deg,#d3261d var(--p),#14121a22 0);height:9px}
+.pg{font-weight:800;font-size:15px}.pg+.btn{margin-top:12px}.pg b{font:400 32px/1 Dela,sans-serif}.pg small{display:block;font-size:14px}.pg i{background:linear-gradient(90deg,#d3261d var(--p),#14121a22 0);height:9px}
 #zq{width:100%;margin:12px 0 4px;height:50px;border:2px solid var(--ink);border-radius:13px;padding:0 14px;background:var(--w);color:var(--ink);color-scheme:light;font-size:16px;flex:none}
 #zl h3{font:400 19px/1.4 Dela,sans-serif;margin:16px 0 6px}#zl p,#zl li{font-size:14.5px;line-height:1.65;font-weight:600;margin:6px 0}#zl ul{list-style:none}#zl a{color:#0b46c2}
 #zl summary{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:2px solid #14121a26;cursor:pointer;list-style:none;font-size:17px}#zl summary::-webkit-details-marker{display:none}#zl summary b{flex:1;font-weight:800}#zl summary small{font-weight:700;font-size:14px}
