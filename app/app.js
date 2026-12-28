@@ -16,8 +16,9 @@ LENS.yet=['まだ','#14121a','#ffffff']; // まだ見てないカードだけを
 const RAR=['','定番','通好み','激レア'];
 
 /* ---- 記録(この端末だけ) ---- */
-let S={seen:{},best:0,at:{},v:{}};
+let S={seen:{},best:0,at:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+delete S.v; // 諸説の説を選べたころの記録。いまは使わない
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const seenIn=a=>a.filter(v=>S.seen[v.i]).length,count=()=>seenIn(EV);
 /* まだ見てない割合。1枚でも残っていれば0%にせず、1枚でも見ていれば100%にしない */
@@ -50,7 +51,7 @@ const hooks=(v,skip,tail='')=>{const L=v.n.map((x,j)=>[x,j]).filter(([x])=>!skip
  return `<div class="hk"><button type="button" class="hm" data-hk="${v.i}.${m[1]}">${chip(m[0])}<span>${m[0][1]}</span>${arrow}</button>${o.length?`<div class="ho" aria-label="ほかの筋">${o.map(([x,j])=>`<button type="button" data-hk="${v.i}.${j}">${chip(x)}<span>${x[1]}</span></button>`).join('')}</div>`:''}${tail}</div>`};
 const KIND={d:'伝説',r:'諸説'};
 const moreOf=v=>v.mo?`<div class="mo">${v.fig?MOFIG[v.fig]():''}<dl>${v.mo.map(([a,b])=>`<dt>${a}</dt><dd>${mark(b,v.i,4)}</dd>`).join('')}</dl></div>`:'';
-const extraOf=v=>v.kd==='r'?`<div class="th"><p>${v.th.length>2?'あなたは、どれ派?':'あなたは、どっち派?'}</p>${v.th.map(([n,s,t],j)=>`<button type="button" data-v="${v.i}.${j}" aria-pressed="${S.v[v.i]===j}"><b>${n}</b><em>${s}</em><span>${t}</span></button>`).join('')}<p class="nt">${v.src}</p></div>`:'';
+const extraOf=v=>v.kd==='r'?`<div class="th"><p>おもな説</p><ul>${v.th.map(([n,s,t])=>`<li><b>${n}</b><em>${s}</em><span>${t}</span></li>`).join('')}</ul><p class="nt">${v.src}</p></div>`:'';
 const lenses=(v,l)=>v.l.map(k=>`<button type="button" data-l="${k}" aria-pressed="${k===l}">${LENS[k][0]}</button>`).join('');
 // むかし習ったことと、いまの説明。それと、年の覚え方
 const oldOf=v=>(v.old?`<dl class="old"><div><dt>${S.kid?'おうちの大人は、こう習ったかも':'むかし、こう習った'}</dt><dd>${v.old[0]}</dd></div><div><dt>いまは</dt><dd>${v.old[1]}</dd></div></dl>`:'')+(v.go?`<p class="goro"><b>覚え方</b>${v.go}</p>`:'');
@@ -357,7 +358,6 @@ document.addEventListener('click',ev=>{
  else if(d.open)go('all',`[data-i="${d.open}"]`)
  else if('draw' in d){const p=feed.querySelector('.pack');if(p){p.classList.add('sh');buzz(20);setTimeout(()=>mode==='gacha'&&reveal(),calm.matches?0:420)}else reveal()}
  else if(d.a)answer(+d.a);else if('nextq' in d)quiz(1);
- else if(d.v){const [i,j]=d.v.split('.').map(Number);S.v[i]=j;save();b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));toast(`あなたは「${BY[i].th[j][0]}」派`);buzz(15)}
  else if(d.rc)travel(null,[+d.rc]);
  else if(d.kid!=null){const f=after;after=null;lv.close();setKid(d.kid==='1');if(f)f();else menu()}
  else if(d.l){const c=b.closest('.c'),v=BY[c.dataset.i];c.dataset.l=d.l;c.style.cssText=look(d.l);c.querySelector('.tx.ad').innerHTML=mark(v.x[d.l],v.i);fit(c);c.querySelectorAll('.ft [data-l]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));buzz(8)}

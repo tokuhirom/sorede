@@ -91,7 +91,7 @@ python3 -m http.server -d dist     # http://localhost:8000/ で見る
 
 ## ライセンス
 
-- **コード** (`app/` `tools/` `tests/` `top/` と、`content/` の `.js` と `.css`): [MIT License](LICENSE)
-- **カードの文章、クイズ、ことばの説明、絵** (`content/` のそのほか): 未定です。まだ何も許諾していません。
+全体が [MIT License](LICENSE) です。コードだけでなく、カードの文章、クイズ、ことばの説明、絵も含みます。次の2つは、元の条件のままです。
+
 - **見出しの字体:** [Dela Gothic One](https://github.com/syakuzen/DelaGothic)。SIL Open Font License 1.1。使う字だけに絞って配ります。
 - **地図の海岸線:** [Natural Earth](https://www.naturalearthdata.com/)(パブリックドメイン)を簡略化したものです。

@@ -27,3 +27,15 @@ for (const kid of [true, false]) test(kid ? '小学生モード' : '大人モー
   await go('zukan'); p.type('道'); assert.ok(d.querySelector('#zl .tl') || d.querySelector('#zl .hit'));
   assert.deepEqual(p.errs, []);
 });
+
+test('諸説は、並べて見せるだけで、選ばせない', async () => {
+  const p = open();
+  await p.go('leg');
+  const all = [...p.d.querySelectorAll('.th')];
+  assert.ok(all.length > 5);
+  for (const t of all) {
+    assert.equal(t.querySelectorAll('button:not([data-w])').length, 0);
+    assert.ok(t.querySelectorAll('li').length > 1);
+    assert.ok(t.querySelector('.nt').textContent, 'いまどう見られているか');
+  }
+});
