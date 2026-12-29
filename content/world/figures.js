@@ -16,7 +16,7 @@ const wmap=(inner,label,id)=>`<svg class="d" viewBox="0 0 328 ${MAP.w.h}" role="
 const num=(p,n,c='#ffd21e',dx=0,dy=0)=>`<circle cx="${p[0]+dx}" cy="${p[1]+dy}" r="9" fill="${c}" stroke="${ink}" stroke-width="2"/><text x="${p[0]+dx}" y="${p[1]+dy+4.5}" text-anchor="middle" fill="${ink}" style="font-size:12px">${n}</text>`;
 const line=(ks,c,dash='')=>`<path d="M${ks.map(k=>(Array.isArray(k)?k:MAP.w.p[k]).join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
 const key=a=>`<ol class="mk">${a.map(([c,b,t],i)=>`<li><i style="background:${c}">${i+1}</i><span><b>${b}</b>${t}</span></li>`).join('')}</ol>`;
-function roadFig(){const P=MAP.w.p,C=['#e5352b','#1457e0','#0b7a43','#b81d86'];
+function roadFig(){const P=MAP.w.p,C=['#e5352b','#14121a','#0b7a43','#b81d86'];
  return wmap(line(['changan','samarkand','baghdad','istanbul','rome'],C[0])+line(['guangzhou',[258,52],'malacca',[248,68],'calicut',[220,64],'hormuz'],C[1])+line(['mali',[178,58],'cairo','mecca'],C[2])+line(['acapulco',[40,58],[0,64]],C[3])+line([[328,64],'manila'],C[3])
  +num(P.samarkand,1,'#ffd21e',4,-3)+num(P.calicut,2,'#ffd21e',4,4)+num(P.mali,3,'#ffd21e',2,-3)+num([40,58],4),'シルクロード、海の道、サハラをこえる道、太平洋の銀の道をかいた世界地図','wa')
  +key([[C[0],'絹の道','中国から、草原とオアシスを通ってローマへ'],[C[1],'海の道','季節風に乗って、東南アジアとインドを結ぶ'],[C[2],'塩と金の道','サハラ砂漠を、らくだでこえる'],[C[3],'銀の道','1571年から。メキシコと、マニラを結ぶ']])}
