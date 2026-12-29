@@ -1,7 +1,7 @@
-/* 日本史の設定: 題名、切り口、時代の色、クイズの対象など。
+/* 日本史の設定: 題名、切り口、時代の色など。
    カードの番号は、data.js の i(tools/build.py が並び順に付ける番号)と同じ */
 const TITLE={name:'日本史',yomi:'にほんし',icon:'helmet',flowIcon:'bigwave',doneIcon:'sun',
- done:['1万6500年、','完走。'],splash:'ほとんど、縄文。',find:'道灌、こうとく、ゾウ…',
+ done:['1万6500年、','完走。'],splash:'ほとんど、縄文。',ticks:[600,1000,1500,2000],find:'道灌、こうとく、ゾウ…',
  first:{q:'日本史の8割は、縄文?',a:'縄文から令和までを1日にすると、縄文が終わるのは夜の8時前。『古事記』ができてからは、最後の2時間だけ。'}};
 const KEY='nihonshi-swipe-1'; // 記録の置き場。変えると、これまでの記録が消える
 const VB={kuya:'0 0 180 100'}; /* 横長の絵 */
@@ -19,6 +19,7 @@ const LENS={
  leg:['謎','#3f1fa3','#ffffff','うそ? ほんと?'],
  old:['今昔','#0b6472','#ffffff','習ったのとちがう?'],
 };
+const PLACE={}; // 場所の切り口。日本史では使わない
 const HASH={menu:'menu',pick:'pick',zukan:'zukan',flow:'flow',all:'all',yet:'unseen',pol:'politics',land:'land',tax:'tax',world:'world',cul:'culture',dis:'disaster',ppl:'people',leg:'mystery',old:'then-and-now',gacha:'gacha',quiz:'quiz'};
 /* 絵の色は、明るい地のときだけ組み替える */
 const ICONC={tax:'--m1:#fff;--m2:#e5352b;',ppl:'--m1:#fff;--m2:#ffe14d;',dis:'--m2:#ff7a1a;--m3:#000;'};
@@ -31,7 +32,5 @@ const RULE={mura:'ムラとクニ',court:'天皇と貴族',samurai:'武士',stat
 const NOTWORD=['外国人','中国人','蝦夷地']; // 「国人」と取りちがえない
 // 切り口えらびの絵
 const LICO={pol:'seal',land:'rice',tax:'bale',world:'ship',cul:'brush',dis:'fire',ppl:'face',leg:'oni',old:'book',all:'scroll'};
-const KNOWN=[36,49,69,105,114,115,117,127,134,143,157,170,197,220,230,234,236,311]; // 絵や名前から見当をつけやすい出来事
-const NOTDATE=[112,227,304]; // 「どっちが先?」に向かないもの
 // 「どこかから始める」の出発点
 const START=[66,263,251,254,24,39,69,95,106,124,160,169,182,218];
