@@ -90,7 +90,6 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('--out', default=os.path.join(ROOT, 'dist'))
     a.add_argument('--alone', action='store_true')
-    a.add_argument('--files', action='store_true', help='リンクに index.html まで書く(サーバーなしの置き場用)')
     a = a.parse_args()
     shutil.rmtree(a.out, ignore_errors=True)
     titles = json.loads(read('content/titles.json'))
@@ -100,7 +99,7 @@ def main():
     eras = D[P['ids'][0]]['eras']
     P['eras'] = [dict(name=e['name'], a=e['a'], b=e['b']) for e in eras]
     P['names'], P['place'] = ({t['id']: t[k] for t in titles} for k in ('name', 'place'))
-    P['path'] = {t['id']: f"../{t['id']}/{'index.html' if a.files else ''}" for t in titles}
+    P['path'] = {t['id']: f"../{t['id']}/" for t in titles}
     lex = {}  # 対比の文は、両方の題材の読みを合わせて使う
     for t in titles:
         one = furigana.Lex(D[t['id']], root(t))
