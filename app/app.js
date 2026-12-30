@@ -66,7 +66,7 @@ const body=(v,l)=>{const b=deep(v),m=b&&`<div class="mb">${b}</div>`;return S.ki
 function evCard(v,lens,{top='',tail='',skip,k}={}){
  const l=pick(v,lens),many=v.l.length>1;
  return `<section class="c ev${v.kd?' k'+v.kd:''}${v.th?.length>2?' lo':''}" data-i="${v.i}" data-l="${l}"${k==null?'':` data-k="${k}"`} style="${look(l)}"><div class="in">${top}
-<p class="meta"><b>${v.y}</b><span class="tag">${v.at?v.at[1]:v.e.name}</span>${v.kd?`<span class="st ${v.kd}">${KIND[v.kd]}</span>`:v.s?'<span class="tag">諸説あり</span>':''}</p>
+<p class="meta"><b>${v.y}</b><span class="tag">${v.at?v.at[1]:v.e.name}</span>${v.j?`<button type="button" class="tag jp" data-near>${place(PAIRS.near.t)}は${v.j[0]||'?'}</button>`:''}${v.kd?`<span class="st ${v.kd}">${KIND[v.kd]}</span>`:v.s?'<span class="tag">諸説あり</span>':''}</p>
 ${headline(v.h)}<div class="art">${svg(v.m)}</div>
 <h3>${title(v)}</h3><div class="bd">${body(v,l)}</div>
 ${many&&!S.kid?`<div class="ft">${lenses(v,l)}</div>`:''}</div>
@@ -213,7 +213,7 @@ function answer(i){if(Qz.done)return;Qz.done=1;const ok=i===Qz.a,c=feed.firstEle
 /* ---- たどる: ヒキを押すか、そのままめくると、答えのカードへつながる ---- */
 let Tr=null; // {from:戻り先, st:[{i,q,a,l}], r:見たところまで}
 const visited=k=>new Set(Tr.st.slice(0,k+1).map(s=>s.i));
-const trailCard=k=>{const s=Tr.st[k];return evCard(BY[s.i],s.l||'all',{k,skip:visited(k),top:s.q?`<p class="ans"><small>${s.q}</small><b>${s.a}</b></p>`:''})};
+const trailCard=k=>{const s=Tr.st[k];return evCard(BY[s.i],s.l||'all',{k,skip:visited(k),top:s.q?`<p class="ans"><small>${s.q}</small><b>${s.a}</b></p>`:'',tail:!k&&FROM?.to===s.i?`<p class="rt"><button type="button" data-ret>${PAIRS.names[FROM.t]}へもどる</button></p>`:''})};
 const nextOf=k=>{const seen=visited(k);return BY[Tr.st[k].i].n.find(x=>!seen.has(x[0]))};
 const add=h=>{feed.insertAdjacentHTML('beforeend',h);io.observe(feed.lastElementChild)};
 const cut=k=>feed.querySelectorAll('.c').forEach(c=>{if(c.dataset.end!=null||+c.dataset.k>k){io.unobserve(c);c.remove()}});
@@ -234,9 +234,11 @@ function begin(st,from,at){const was=mode==='trail';if(mode==='zukan')keepZ();
 function here(){const c=cur||feed.firstElementChild,d=c?.dataset||{};
  return {mode,sel:d.i?`[data-i="${d.i}"]`:d.era!=null?`[data-era="${d.era}"]`:'',html:mode==='gacha'||mode==='quiz'?feed.innerHTML:''}}
 /* 別の題材のカードへ。戻ってきたときに続きから見せるため、いまの画面をひかえる */
-const BACK=KEY+'-back';
+const BACK=KEY+'-back',GO='sorede-from';
+let FROM; // 別の題材から来たときの、元のカード: {t:題材, i:番号, to:ここで開いた番号}
+function goBack(){const t=setTimeout(()=>{location.href=PAIRS.path[FROM.t]+(FROM.i?`#c${FROM.i}`:'')},700);addEventListener('pagehide',()=>clearTimeout(t),{once:true});history.back()}
 function leaveFor(t,i){const k=mode==='trail'?+cur?.dataset.k||0:0,h=here();save();
- try{sessionStorage.setItem(BACK,JSON.stringify({h:location.hash,m:mode,html:h.html,streak,Tr,k}))}catch{}
+ try{sessionStorage.setItem(GO,JSON.stringify({t:PAIRS.me,i:+(cur?.dataset.i||0),to:+i}));sessionStorage.setItem(BACK,JSON.stringify({h:location.hash,m:mode,html:h.html,streak,Tr,k}))}catch{}
  location.href=`${PAIRS.path[t]}#c${i}`}
 function comeBack(){let b;try{b=JSON.parse(sessionStorage.getItem(BACK));sessionStorage.removeItem(BACK)}catch{}
  if(!b||b.h!==location.hash)return false;streak=b.streak||0;
@@ -245,7 +247,7 @@ function comeBack(){let b;try{b=JSON.parse(sessionStorage.getItem(BACK));session
  return false}
 /* #c番号 で開くと、そのカードから。元の場所は、メニュー */
 const cardIn=()=>{const m=/^#c(\d+)$/.exec(location.hash);return m&&BY[m[1]]?+m[1]:0};
-function openCard(i){show('menu');history.replaceState(history.state,'','#c'+i);mode='trail';begin([{i}],{mode:'menu',sel:'',html:''})}
+function openCard(i){try{const f=JSON.parse(sessionStorage.getItem(GO));FROM=f&&f.t!==PAIRS.me&&PAIRS.path[f.t]&&f.to===i?f:null}catch{FROM=null}show('menu');history.replaceState(history.state,'','#c'+i);mode='trail';begin([{i}],{mode:'menu',sel:'',html:''})}
 function follow(id,j,b){const v=BY[id],x=v.n[j],c=b.closest('.c')||wc;travel(v,x,c,b.dataset.on!=null)}
 function travel(v,x,c,on){const next={i:x[0],q:x[1],a:x[2],l:x[3]};buzz(10);
  if(Tr){const k=on?Tr.st.length-1:+c.dataset.k;
@@ -270,6 +272,11 @@ function openWord(j,c){if(c!==undefined)wc=c;const t=TERMS[j],me=+(wc?.dataset.i
  const nx=main.length||ls.length||!me?[]:BY[me].n.map((x,k)=>[x,k]).filter(([x])=>x[0]); // ほかに出てこない語は、いまの話の続きへ
  word.innerHTML=`<div class="top"><h2>${t[0][0]}<small>${t[1]}</small></h2><button type="button" data-wx>閉じる</button></div><p class="wd">${mark(t[3],-1,4).replace(new RegExp(`<span class="kw"[^>]*data-t="${j}">(.*?)</span>`,'g'),'$1')}</p>
 <div class="wl">${main.map(v=>`<button type="button" class="hm" data-w="${j}.${v.i}">${svg(v.m)}<span>${v.h.join('')}<small>${v.t}</small></span>${arrow}</button>`).join('')}</div>${ls.length?`<p class="wn">この言葉が出てくる、ほかのカード</p><div class="ho">${ls.map(([i,l])=>`<button type="button" data-w="${j}.${i}.${l}">${BY[i].t}</button>`).join('')}</div>`:''}${nx.length?`<p class="wn">この話の続き</p><div class="ho">${nx.map(([x,k])=>`<button type="button" data-wn="${k}">${x[1]}</button>`).join('')}</div>`:''}`;
+ if(!word.open)word.showModal();word.scrollTop=0;buzz(8)}
+/* 同じころの、別の題材のカード */
+function openNear(c){const v=BY[c.dataset.i],n=PAIRS.near,[e,far,L]=v.j,at=place(n.t);wc=c;
+ word.innerHTML=`<div class="top"><h2>このころ、${at}では?<small>${v.y}</small></h2><button type="button" data-wx>閉じる</button></div><p class="wd">${e?`${at}は、${e.replace('〜','から')}時代。`:n.none}</p>
+${L.length?`${far?'<p class="wn">ちょうどこのころのカードはない。いちばん近いのは、これ</p>':''}<div class="wl">${L.map(([i,same])=>{const [y,t,m,k]=n.c[i];return `<button type="button" class="hm" data-out="${n.t}.${i}">${picOf({t:n.t,m})}<span>${t}<small>${y}${same?'<em>同じ年</em>':''}${k?`<em>${KIND[k]}</em>`:''}</small></span>${arrow}</button>`}).join('')}</div>`:''}`;
  if(!word.open)word.showModal();word.scrollTop=0;buzz(8)}
 function fromWord(s){const [j,i,l]=s.split('.'),t=TERMS[j],v=BY[i],c=wc;word.close();shut();
  const x=[+i,l?`「${t[0][0]}」が出てくる話、ほかには?`:`「${t[0][0]}」って?`,l?`${v.t}。`:t[3],l||undefined];
@@ -384,7 +391,9 @@ document.addEventListener('click',ev=>{
  else if('lv' in d)ask1(null);
  else if('lx' in d)lv.close();
  else if(d.hk){const [i,j]=d.hk.split('.');follow(+i,+j,b)}
- else if(d.out)leaveFor(...d.out.split('.'));
+ else if('near' in d)openNear(b.closest('.c'));
+ else if('ret' in d)goBack();
+ else if(d.out){if(word.open)word.close();leaveFor(...d.out.split('.'))}
  else if(d.own)travel(null,[+d.own]);
  else if(d.eh){const x=ERAS[d.eh].hk;begin([{i:x[0],q:x[1],a:x[2],l:x[3]}],here())}
  else if('start' in d)begin([{i:rnd(START)}],here());
