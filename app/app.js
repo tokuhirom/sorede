@@ -12,12 +12,15 @@ const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l
 const EV=[],BY={};
 ERAS.forEach((e,n)=>{e.n=n;e.ev.forEach(v=>{v.e=e;v.l=Object.keys(v.x);EV.push(v);BY[v.i]=v})});
 const TOTAL=EV.length;
+Object.assign(LENS,PLACE); // 場所も、切り口の1つとしてめくれる
 LENS.yet=['まだ','#14121a','#ffffff']; // まだ見てないカードだけをめくる
 const RAR=['','定番','通好み','激レア'];
 
 /* ---- 記録(この端末だけ) ---- */
 let S={seen:{},best:0,at:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const MODE='sorede-kid'; // 小学生モードかどうかは、題材どうしでそろえる
+try{const k=localStorage.getItem(MODE);if(k!=null)S.kid=k==='1'}catch{}
 delete S.v; // 諸説の説を選べたころの記録。いまは使わない
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const seenIn=a=>a.filter(v=>S.seen[v.i]).length,count=()=>seenIn(EV);
@@ -41,14 +44,14 @@ function mark(s,id,max=6){ // 1つの文では、同じ語は初めの1回だけ
 const title=v=>v.t+(v.ys?`<small>${v.yo}</small>`:'');
 const headline=(h,t='h2')=>`<${t}${h.length>3||h.some(x=>x.length>8)?' class="l"':''}>${h.map(x=>`<span>${x}</span>`).join('')}</${t}>`;
 const look=l=>`--bg:${LENS[l][1]};--fg:${LENS[l][2]};${ICONC[l]||''}`;
-const has=(v,m)=>m==='all'||(m==='yet'?!!YET?.has(v.i):m==='old'?!!v.old:!!v.x[m]);
-const pick=(v,l)=>l==='yet'?pick(v,'all'):v.x[l]?l:(l==='all'&&v.d?v.d:l==='all'&&v.p&&v.x.ppl?'ppl':v.l[0]);
+const has=(v,m)=>m==='all'||(PLACE[m]?!!v.at?.[0].includes(m):m==='yet'?!!YET?.has(v.i):m==='old'?!!v.old:!!v.x[m]);
+const pick=(v,l)=>l==='yet'||PLACE[l]?pick(v,'all'):v.x[l]?l:(l==='all'&&v.d?v.d:l==='all'&&v.p&&v.x.ppl?'ppl':v.l[0]);
 /* ヒキ: v.n=[[先,問い,答え,切り口?],…]。最初の1つを大きく、ほかの筋は横にならべる */
 const INTO={};EV.forEach(v=>v.n.forEach(x=>(INTO[x[0]]??=[]).push([v,x])));
 const strand=x=>x[0]?(x[3]||pick(BY[x[0]],'all')):'';
 const chip=x=>{const l=LENS[strand(x)];return l?`<i style="--c:${l[1]};--k:${l[2]}">${l[0]}</i>`:''};
-const hooks=(v,skip,tail='')=>{const L=v.n.map((x,j)=>[x,j]).filter(([x])=>!skip?.has(x[0]));if(!L.length)return tail&&`<div class="hk">${tail}</div>`;const [m,...o]=L;
- return `<div class="hk"><button type="button" class="hm" data-hk="${v.i}.${m[1]}">${chip(m[0])}<span>${m[0][1]}</span>${arrow}</button>${o.length?`<div class="ho" aria-label="ほかの筋">${o.map(([x,j])=>`<button type="button" data-hk="${v.i}.${j}">${chip(x)}<span>${x[1]}</span></button>`).join('')}</div>`:''}${tail}</div>`};
+const hooks=(v,skip,tail='')=>{const L=v.n.map((x,j)=>[x,j]).filter(([x])=>!skip?.has(x[0])),out=(v.o||[]).map(x=>`<button type="button" data-out="${x[0]}.${x[1]}"><i style="--c:#14121a;--k:#fff">${PAIRS.names[x[0]]}</i><span>${x[2]}</span></button>`);if(!L.length)return tail||out.length?`<div class="hk">${out.length?`<div class="ho">${out.join('')}</div>`:''}${tail}</div>`:'';const [m,...o]=L;
+ return `<div class="hk"><button type="button" class="hm" data-hk="${v.i}.${m[1]}">${chip(m[0])}<span>${m[0][1]}</span>${arrow}</button>${o.length||out.length?`<div class="ho" aria-label="ほかの筋">${o.map(([x,j])=>`<button type="button" data-hk="${v.i}.${j}">${chip(x)}<span>${x[1]}</span></button>`).join('')}${out.join('')}</div>`:''}${tail}</div>`};
 const KIND={d:'伝説',r:'諸説'};
 const moreOf=v=>v.mo?`<div class="mo">${v.fig?MOFIG[v.fig]():''}<dl>${v.mo.map(([a,b])=>`<dt>${a}</dt><dd>${mark(b,v.i,4)}</dd>`).join('')}</dl></div>`:'';
 const extraOf=v=>v.kd==='r'?`<div class="th"><p>おもな説</p><ul>${v.th.map(([n,s,t])=>`<li><b>${n}</b><em>${s}</em><span>${t}</span></li>`).join('')}</ul><p class="nt">${v.src}</p></div>`:'';
@@ -63,7 +66,7 @@ const body=(v,l)=>{const b=deep(v),m=b&&`<div class="mb">${b}</div>`;return S.ki
 function evCard(v,lens,{top='',tail='',skip,k}={}){
  const l=pick(v,lens),many=v.l.length>1;
  return `<section class="c ev${v.kd?' k'+v.kd:''}${v.th?.length>2?' lo':''}" data-i="${v.i}" data-l="${l}"${k==null?'':` data-k="${k}"`} style="${look(l)}"><div class="in">${top}
-<p class="meta"><b>${v.y}</b><span class="tag">${v.e.name}</span>${v.kd?`<span class="st ${v.kd}">${KIND[v.kd]}</span>`:v.s?'<span class="tag">諸説あり</span>':''}</p>
+<p class="meta"><b>${v.y}</b><span class="tag">${v.at?v.at[1]:v.e.name}</span>${v.kd?`<span class="st ${v.kd}">${KIND[v.kd]}</span>`:v.s?'<span class="tag">諸説あり</span>':''}</p>
 ${headline(v.h)}<div class="art">${svg(v.m)}</div>
 <h3>${title(v)}</h3><div class="bd">${body(v,l)}</div>
 ${many&&!S.kid?`<div class="ft">${lenses(v,l)}</div>`:''}</div>
@@ -84,7 +87,7 @@ const T=(x,y,t,a='start',c='currentColor',s=13)=>`<text x="${x}" y="${y}" text-a
 const R=(x,y,w,h,c,r=0)=>`<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(w,1).toFixed(1)}" height="${h}" fill="${c}" rx="${r}"/>`;
 function gantt(rows,a,b,label,top=''){ // [名, 始, 終, 色?]
  const W=328,h=25;let o=top,y0=top?30:0;
- [600,1000,1500,2000].filter(v=>v>=a&&v<=b).forEach(v=>{const x=(v-a)/(b-a)*W;o+=`<path d="M${x} ${y0}V${y0+rows.length*h}" stroke="currentColor" opacity=".25"/>`+T(Math.min(x+(x<9?0:0),W),y0+rows.length*h+15,v,x<20?'start':x>300?'end':'middle')});
+ TITLE.ticks.filter(v=>v>=a&&v<=b).forEach(v=>{const x=(v-a)/(b-a)*W;o+=`<path d="M${x} ${y0}V${y0+rows.length*h}" stroke="currentColor" opacity=".25"/>`+T(Math.min(x+(x<9?0:0),W),y0+rows.length*h+15,v<0?'前'+-v:v,x<20?'start':x>300?'end':'middle')});
  rows.forEach(([n,s,e,c],i)=>{const x=(s-a)/(b-a)*W,w=(e-s)/(b-a)*W,y=y0+i*h,len=[...n].length*13.2,right=x+w+6+len<=W;o+=R(x,y+3,w,h-6,c||'#ffd21e',4)+(right?T(x+w+6,y+17.5,n):T(x-6,y+17.5,n,'end'))});
  return `<svg class="d" viewBox="0 0 328 ${y0+rows.length*h+20}" role="img" aria-label="${label}">${o}</svg>`}
 /*@figures*/
@@ -145,7 +148,7 @@ function menu(){cur=null;const n=count(),k=resume(),y=yet(n,TOTAL);
 ${S.kid==null&&!n?'':`<div class="foot">${!n?'<p></p>':y?`<button type="button" class="yt" data-play="yet">まだ見てない <b>${y}%</b></button>`:'<p>ぜんぶ見た</p>'}<button type="button" data-lv aria-label="モードを変える。いまは${S.kid?'小学生モード':'大人モード'}">${S.kid?'小学生モード':'大人モード'}</button></div>`}</div></section>`;fit(feed.firstElementChild)}
 /* 切り口をえらぶ: ここで選んだ切り口のカードだけをめくる */
 function pickLane(){cur=null;const n=count(),T=(k,b,t,i,c,f,x='')=>`<button type="button" class="ln ${x}" data-go="${k}" style="--c:${c};--k:${f};${ICONC[k]||''}">${svg(i)}<span><b>${b}</b><small>${t}</small></span>${n?`<em>${yet(k==='flow'?ERAS.filter(e=>S.es?.[e.n]).length:seenIn(inLens(k)),k==='flow'?ERAS.length:inLens(k).length)}%</em>`:''}</button>`;
- feed.innerHTML=`<section class="c pk ov zk" data-dg="pick"><div class="in"><h2>切り口をえらぶ</h2>${n?'<p class="yn">%は、まだ見てないカードの割合</p>':''}${T('flow','流れ',`はじめてなら、ここから。${ERAS.length}枚で一周`,TITLE.flowIcon,'#ffd21e','#14121a','top').replace('--c:','--m1:#1457e0;--m2:#fff;--c:')}<div class="lns">${[...Object.keys(LICO)].map(k=>T(k,k==='all'?'ぜんぶ':LENS[k][0],LENS[k][3]||'時代の順に',LICO[k],LENS[k][1],LENS[k][2])).join('')}</div></div></section>`}
+ feed.innerHTML=`<section class="c pk ov zk" data-dg="pick"><div class="in"><h2>切り口をえらぶ</h2>${n?'<p class="yn">%は、まだ見てないカードの割合</p>':''}${T('flow','流れ',`はじめてなら、ここから。${ERAS.length}枚で一周`,TITLE.flowIcon,'#ffd21e','#14121a','top').replace('--c:','--m1:#1457e0;--m2:#fff;--c:')}<div class="lns">${[...Object.keys(LICO)].map(k=>T(k,k==='all'?'ぜんぶ':LENS[k][0],LENS[k][3]||'時代の順に',LICO[k],LENS[k][1],LENS[k][2])).join('')}</div>${Object.keys(PLACE).length?`<h3>場所でえらぶ</h3><div class="lns plc">${Object.keys(PLACE).map(k=>T(k,PLACE[k][0],PLACE[k][3],PLACE[k][4],PLACE[k][1],PLACE[k][2])).join('')}</div>`:''}</div></section>`}
 /* 読み方は、はじめて遊ぶときに1回だけ聞く */
 const lv=$('#lv');let after=null;
 function ask1(f){after=f;lv.innerHTML=`<div class="top"><h2>どっちで遊ぶ?</h2><button type="button" data-lx>閉じる</button></div><div class="lvs"><button type="button" data-kid="1" aria-pressed="${S.kid===true}"><b>小学生モード</b><span>短い文</span></button><button type="button" data-kid="0" aria-pressed="${S.kid===false}"><b>大人モード</b><span>くわしい文</span></button></div><p>あとからでも、メニューの右下で変えられる。</p>`;if(!lv.open)lv.showModal()}
@@ -159,29 +162,52 @@ function reveal(){const v=draw(),l=v.x.ppl&&Math.random()<.5?'ppl':v.l[Math.floo
  feed.innerHTML=evCard(v,l,{top:`<p class="rar r${v.r}">${RAR[v.r]}</p>`,tail:'<div class="again"><button class="btn big" type="button" data-draw>もう1枚</button></div>'}).replace('class="c ev','class="c gone ev');
  feed.scrollTop=0;const c=feed.firstElementChild;cur=null;enter(c);if(v.r===3){confetti(c,34);buzz([20,50,30])}else buzz(10)}
 
-/* ---- クイズ ---- */
+/* ---- クイズ: 2つの題材の出来事を突き合わせる。中身は content/pairs.txt ---- */
 let streak=0,Qz,used=[];
 const rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-const last2=a=>a.length>90?a.split('。').slice(0,2).join('。')+'。':a;
-function ask(){
- /* はじめは「ほんと?」で、知らなくても遊べるように。連続正解がのびるほど、近い年どうしになる */
- const r=Math.random(),kid=S.kid,easy=streak<3;
- if(r<(kid?.3:easy?.35:.62)){const P=EV.filter(v=>v.q&&!NOTDATE.includes(v.i)&&(kid?KNOWN.includes(v.i):streak>8||v.r===1||v.old||v.go));const [lo,hi]=kid?[60,1400]:easy?[80,500]:streak<6?[30,160]:streak<10?[8,60]:[2,30];
-  for(let n=0;n<500;n++){const a=rnd(P),b=rnd(P),g=Math.abs(a.q-b.q);if(g<lo||g>hi)continue;const [x,y]=[a,b].sort((p,q)=>p.q-q.q);
-   return {q:'どっちが先?',o:[a,b].map(v=>({t:v.t,v})),a:a===x?0:1,why:()=>`「${x.t}」が先で、${x.y}。「${y.t}」は${y.y}。${g}年ちがう。`,e:x}}}
- if(r>.86&&(!kid||count()>30)){const P=EV.filter(v=>v.e.n>0&&!v.p&&!v.kd&&(!kid||S.seen[v.i]));if(P.length>4){const v=rnd(P),i=v.e.n,w=streak<6?4:3,o=shuf([v.e,...shuf(ERAS.filter(x=>x.n!==i&&Math.abs(x.n-i)<w)).slice(0,2)]);
-  return {q:`「${v.t}」は、何時代?`,o:o.map(e=>({t:e.name,k:ERAC[e.id][2]})),a:o.indexOf(v.e),why:()=>`${v.y}。${kid?v.ez:last2(v.x[v.l[0]])}`,e:v}}}
- const Z=QUIZ.filter(x=>!kid||x.c!==0);let c=Z.filter(x=>!used.includes(x.q)&&(!kid||x.k!=='who'||r>.8));if(!c.length){used=[];c=Z}const x=rnd(c);used.push(x.q);const v=BY[x.e],why=()=>x.w||v.x[x.l]||v[x.l];
- if(x.k==='who'){const o=shuf(x.o);return {q:`${x.q}は、だれの名乗り?`,o:o.map(t=>({t})),a:o.indexOf(x.o[0]),why,e:v}}
- return {q:`ほんと? ${x.q}。`,two:1,o:[{t:'ほんと'},{t:'うそ'}],a:x.a?0:1,why,e:v}}
+const picOf=x=>x.t===PAIRS.me?svg(BY[x.i].m):`<svg viewBox="0 0 100 100" aria-hidden="true">${PICON[x.m]}</svg>`;
+const other=x=>PAIRS.ids[1-PAIRS.ids.indexOf(x.t)];
+const place=t=>PAIRS.place[t];
+const kidOk=x=>!S.kid||x.k;
+/* まだ出していない問題から選ぶ。出しきったら、はじめから */
+const fresh=(a,key)=>{let c=a.filter(x=>!used.includes(key(x)));if(!c.length){const z=new Set(a.map(key));used=used.filter(k=>!z.has(k));c=a}const x=rnd(c);used.push(key(x));return x};
+const POOL=()=>PAIRS.same.filter(kidOk);
+const QS={
+ /* 同じころ、もう一方では? まちがいの選択肢は、年がはなれた出来事だけにする */
+ same(){const L=POOL(),p=fresh(L,x=>'s'+x.a.i),[x,y]=Math.random()<.5?[p.a,p.b]:[p.b,p.a],far=streak<4?200:streak<9?90:50;
+  const W=shuf(L.flatMap(q=>q.a.t===y.t?[q.a]:[q.b]).filter(z=>z!==y&&Math.abs(z.q-x.q)>=far+(z.g||y.g?60:0))).slice(0,2),o=shuf([y,...W]);
+  return {q:`「${x.n}」のころ、${place(y.t)}では?`,o:o.map(z=>({t:z.n,x:z})),a:o.indexOf(y),why:p.w,two2:[p.a,p.b]}},
+ /* どっちが先? 連続正解がのびるほど、近い年どうしになる */
+ first(){const L=POOL(),[lo,hi]=S.kid?[100,1500]:streak<3?[120,900]:streak<6?[60,300]:streak<10?[25,120]:[12,50];
+  for(let n=0;n<600;n++){const p=rnd(L).a,q=rnd(L).b,g=Math.abs(p.q-q.q),key='f'+[p.i,q.i];if(g<lo+(p.g||q.g?40:0)||g>hi||used.includes(key))continue;used.push(key);const o=shuf([p,q]),[x,y]=p.q<q.q?[p,q]:[q,p];
+   return {q:'どっちが先?',o:o.map(z=>({t:z.n,x:z})),a:o.indexOf(x),why:`${place(x.t)}のほうが先で、${x.y}。${place(y.t)}は${y.y}。${p.g||q.g?'およそ':''}${p.g||q.g?Math.round(g/10)*10:g}年ちがう。`,two2:[p,q]}}
+  return QS.same()},
+ like(){const L=PAIRS.like.filter(kidOk),p=fresh(L,x=>'l'+x.a.i),[x,y]=Math.random()<.5?[p.a,p.b]:[p.b,p.a],o=shuf([y,...shuf(L.filter(q=>q!==p)).slice(0,2).map(q=>q.a.t===y.t?q.a:q.b)]);
+  return {q:`「${x.n}」に、いちばん似ている${place(y.t)}の話は?`,o:o.map(z=>({t:z.n,x:z})),a:o.indexOf(y),why:p.w,two2:[p.a,p.b]}},
+ tf(){const x=fresh(PAIRS.tf.filter(kidOk),x=>'t'+x.q);return {q:`ほんと? ${x.q}。`,two:1,o:[{t:'ほんと'},{t:'うそ'}],a:x.v?0:1,why:x.w,two2:[x.a,x.b]}},
+ /* そのとき、もう一方は何時代? となりどうしの時代は、境目があいまいなので並べない */
+ era(){const L=POOL().filter(p=>PAIRS.eras.some(e=>p.b.q>=e.a+3&&p.b.q<=e.b-3)),p=fresh(L,x=>'e'+x.b.i),i=PAIRS.eras.findIndex(e=>p.b.q>=e.a&&p.b.q<e.b),w=S.kid||streak<6?6:4;
+  const N=shuf(PAIRS.eras.map((e,j)=>j).filter(j=>Math.abs(j-i)>1&&Math.abs(j-i)<=w)),o=[i];for(const j of N)if(o.length<3&&o.every(k=>Math.abs(k-j)>1))o.push(j);const z=shuf(o);
+  return {q:`「${p.b.n}」のとき、${place(p.a.t)}は何時代?`,o:z.map(j=>({t:PAIRS.eras[j].name})),a:z.indexOf(i),why:p.w,two2:[p.a,p.b]}},
+ /* この題材だけの問題 */
+ own(){const Z=QUIZ.filter(x=>!S.kid||x.c!==0&&x.k!=='who'),x=fresh(Z,x=>'o'+x.q),v=BY[x.e],why=x.w||v.x[x.l]||v[x.l];
+  if(x.k==='who'){const o=shuf(x.o);return {q:`${x.q}は、だれの名乗り?`,o:o.map(t=>({t})),a:o.indexOf(x.o[0]),why,e:v}}
+  return {q:`ほんと? ${x.q}。`,two:1,o:[{t:'ほんと'},{t:'うそ'}],a:x.a?0:1,why,e:v}}};
+/* 出やすさ。小学生モードと、はじめの3問は、知らなくても考えられる問題を多めに */
+const MIX=()=>S.kid||streak<3?{same:.36,like:.2,tf:.22,first:.1,era:0,own:.12}:{same:.38,like:.13,tf:.09,first:.2,era:.08,own:.12};
+function ask(){let r=Math.random();for(const [k,w] of Object.entries(MIX()))if((r-=w)<0)return QS[k]();return QS.same()}
+/* 答えのあとの小さな年表と、両方のカードへの入口 */
+function twoRows([p,q]){const lo=Math.min(p.q,q.q),hi=Math.max(p.q,q.q),pad=Math.max(12,(hi-lo)*.2),X=v=>62+(v-lo+pad)/(hi-lo+pad*2)*246,row=(x,y,c)=>T(0,y+5,place(x.t))+`<path d="M52 ${y}H320" stroke="currentColor" stroke-width="3" opacity=".35"/><circle cx="${X(x.q).toFixed(1)}" cy="${y}" r="7" fill="${c}"/>`+T(X(x.q),y-12,x.y,X(x.q)>250?'end':X(x.q)<110?'start':'middle');
+ return `<svg class="d tw" viewBox="0 0 328 92" role="img" aria-label="${place(p.t)}は${p.y}、${place(q.t)}は${q.y}">${row(p,28,'#ffd21e')}${row(q,76,'#ff93b8')}</svg>`}
+const doors=a=>`<div class="ds">${a.map(x=>`<button type="button" class="hm" ${x.t===PAIRS.me?`data-own="${x.i}"`:`data-out="${x.t}.${x.i}"`}>${picOf(x)}<span><small>${place(x.t)}</small>${x.c}</span>${arrow}</button>`).join('')}</div>`;
 function quiz(keep){if(!keep)streak=0;Qz=ask();
- feed.innerHTML=`<section class="c qz on" style="--bg:#1b2a6b;--fg:#fff"><div class="in"><p class="stz"><b>${streak}</b><em>連続正解</em><span>最高 ${S.best}</span></p><p class="qq">${Qz.q}</p><div class="qs">${Qz.two?'<div class="two">':''}${Qz.o.map((o,i)=>`<button type="button" data-a="${i}">${o.v?svg(o.v.m):o.k?svg(o.k):''}<span${Qz.two?' style="flex:none"':''}>${o.t}</span></button>`).join('')}${Qz.two?'</div>':''}</div></div></section>`;feed.scrollTop=0;cur=null}
+ feed.innerHTML=`<section class="c qz on" style="--bg:#1b2a6b;--fg:#fff"><div class="in"><p class="stz"><b>${streak}</b><em>連続正解</em><span>最高 ${S.best}</span></p><p class="qq">${Qz.q}</p><div class="qs">${Qz.two?'<div class="two">':''}${Qz.o.map((o,i)=>`<button type="button" data-a="${i}">${o.x?picOf(o.x):''}<span${Qz.two?' style="flex:none"':''}>${o.t}</span></button>`).join('')}${Qz.two?'</div>':''}</div></div></section>`;feed.scrollTop=0;cur=null}
 function answer(i){if(Qz.done)return;Qz.done=1;const ok=i===Qz.a,c=feed.firstElementChild,was=streak;
- c.querySelectorAll('[data-a]').forEach((b,j)=>{b.classList.add(j===Qz.a?'ok':'ng');const v=Qz.o[j].v;if(v)b.insertAdjacentHTML('beforeend',`<em>${v.y}</em>`);b.disabled=true});
+ c.querySelectorAll('[data-a]').forEach((b,j)=>{b.classList.add(j===Qz.a?'ok':'ng');const x=Qz.o[j].x;if(x?.y)b.insertAdjacentHTML('beforeend',`<em>${x.y}</em>`);b.disabled=true});
  if(ok){streak++;if(streak>S.best){S.best=streak;save()}confetti(c,Math.min(12+streak*3,40));buzz(streak%5?15:[15,40,15,40,30])}else{streak=0;buzz(60)}
  c.querySelector('.stz').innerHTML=`<b>${streak}</b><em>連続正解</em><span>最高 ${S.best}</span>`;
- const t=ok?(streak%5===0?`${streak}連続!`:rnd(['正解!','お見事!','その通り!'])):(was>1?`残念、${was}連続でストップ`:'残念!');
- c.querySelector('.qs').insertAdjacentHTML('afterend',`<div class="an" role="status"><strong>${t}</strong><p>${Qz.why()}</p></div>${hooks(Qz.e)}<div class="again"><button class="btn big" type="button" data-nextq>次の問題</button></div>`);
+ const t=ok?(streak%5===0?`${streak}連続!`:rnd(['正解!','お見事!','その通り!'])):(was>1?`残念、${was}連続でストップ`:'残念!'),z=Qz.two2;
+ c.querySelector('.qs').insertAdjacentHTML('afterend',`<div class="an" role="status"><strong>${t}</strong><p>${Qz.why}</p>${z&&z[0].y&&z[1].y?twoRows(z):''}</div>${z?doors(z):hooks(Qz.e)}<div class="again"><button class="btn big" type="button" data-nextq>次の問題</button></div>`);
  c.querySelector('[data-nextq]').focus({preventScroll:true});fit(c);const n=c.querySelector('.in');n.scrollTo({top:n.scrollHeight,behavior:calm.matches?'auto':'smooth'})}
 
 /* ---- たどる: ヒキを押すか、そのままめくると、答えのカードへつながる ---- */
@@ -207,6 +233,19 @@ function begin(st,from,at){const was=mode==='trail';if(mode==='zukan')keepZ();
  requestAnimationFrame(()=>{feed.style.scrollSnapType='';watch();if(at)requestAnimationFrame(()=>toCard(at))})}
 function here(){const c=cur||feed.firstElementChild,d=c?.dataset||{};
  return {mode,sel:d.i?`[data-i="${d.i}"]`:d.era!=null?`[data-era="${d.era}"]`:'',html:mode==='gacha'||mode==='quiz'?feed.innerHTML:''}}
+/* 別の題材のカードへ。戻ってきたときに続きから見せるため、いまの画面をひかえる */
+const BACK=KEY+'-back';
+function leaveFor(t,i){const k=mode==='trail'?+cur?.dataset.k||0:0,h=here();save();
+ try{sessionStorage.setItem(BACK,JSON.stringify({h:location.hash,m:mode,html:h.html,streak,Tr,k}))}catch{}
+ location.href=`${PAIRS.path[t]}#c${i}`}
+function comeBack(){let b;try{b=JSON.parse(sessionStorage.getItem(BACK));sessionStorage.removeItem(BACK)}catch{}
+ if(!b||b.h!==location.hash)return false;streak=b.streak||0;
+ if(b.m==='trail'&&b.Tr){mode='trail';const f=b.Tr;begin(f.st,f.from,b.k);Tr.r=f.r;return true}
+ if(b.html&&(b.m==='quiz'||b.m==='gacha')){show(b.m);feed.innerHTML=b.html;cur=feed.firstElementChild;cur.classList.add('on');fit(cur);return true}
+ return false}
+/* #c番号 で開くと、そのカードから。元の場所は、メニュー */
+const cardIn=()=>{const m=/^#c(\d+)$/.exec(location.hash);return m&&BY[m[1]]?+m[1]:0};
+function openCard(i){show('menu');history.replaceState(history.state,'','#c'+i);mode='trail';begin([{i}],{mode:'menu',sel:'',html:''})}
 function follow(id,j,b){const v=BY[id],x=v.n[j],c=b.closest('.c')||wc;travel(v,x,c,b.dataset.on!=null)}
 function travel(v,x,c,on){const next={i:x[0],q:x[1],a:x[2],l:x[3]};buzz(10);
  if(Tr){const k=on?Tr.st.length-1:+c.dataset.k;
@@ -295,7 +334,7 @@ function rubyAll(){ruby(document.body);nears();mo.takeRecords();fit(cur)}
 function setMode(){document.documentElement.classList.toggle('kid',!!S.kid);mo.disconnect();
  mo.observe(document.body,{childList:true,subtree:true});if(!KD&&!$('#kana')){const s=document.createElement('script');s.id='kana';s.src='kana.js';document.body.append(s)}}
 function setKid(on){
- const same=!!S.kid===on;S.kid=on;save();setMode();if(same)return;
+ const same=!!S.kid===on;S.kid=on;save();try{localStorage.setItem(MODE,on?'1':'0')}catch{};setMode();if(same)return;
  if(mode==='trail'){const k=+cur?.dataset.k||0,st=Tr.st;feed.innerHTML=st.map((s,n)=>trailCard(n)).join('');toCard(k);watch()}
  else if(mode==='quiz')quiz(1);
  else show(mode,at(mode));
@@ -345,6 +384,8 @@ document.addEventListener('click',ev=>{
  else if('lv' in d)ask1(null);
  else if('lx' in d)lv.close();
  else if(d.hk){const [i,j]=d.hk.split('.');follow(+i,+j,b)}
+ else if(d.out)leaveFor(...d.out.split('.'));
+ else if(d.own)travel(null,[+d.own]);
  else if(d.eh){const x=ERAS[d.eh].hk;begin([{i:x[0],q:x[1],a:x[2],l:x[3]}],here())}
  else if('start' in d)begin([{i:rnd(START)}],here());
  else if('back' in d){if(sheet.open)sheet.close();back()}
@@ -372,10 +413,10 @@ document.addEventListener('keydown',e=>{if(sheet.open||word.open||more.open||lv.
  if(['ArrowDown','PageDown','j'].includes(e.key)){e.preventDefault();step(1)}else if(['ArrowUp','PageUp','k'].includes(e.key)){e.preventDefault();step(-1)}});
 const route=()=>Object.keys(HASH).find(k=>'#'+HASH[k]===location.hash);
 /* 戻る操作 */
-addEventListener('popstate',()=>{shut();if(word.open)word.close();if(location.hash==='#trail')return;const m=route()||'menu';if(mode==='trail'&&Tr?.from.mode===m)leave();else if(m!==mode)show(m,at(m))});
-addEventListener('hashchange',()=>{const m=route();if(m&&m!==mode&&mode!=='trail')show(m,at(m))});
+addEventListener('popstate',()=>{shut();if(word.open)word.close();if(location.hash==='#trail'||cardIn())return;const m=route()||'menu';if(mode==='trail'&&Tr?.from.mode===m)leave();else if(m!==mode)show(m,at(m))});
+addEventListener('hashchange',()=>{const i=cardIn(),m=route();if(i&&mode!=='trail')openCard(i);if(m&&m!==mode&&mode!=='trail')show(m,at(m))});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(cur){feed.scrollTop=cur.offsetTop-feed.offsetTop;fit(cur)}},120)});
-setMode();show(route()||'menu',at(route()));
+setMode();if(!comeBack()){const i=cardIn();if(i)openCard(i);else show(route()||'menu',at(route()))}
 /* はじめて開いたときだけ: いまから縄文まで、年表が一気に縮む。押せば飛ばせる */
 function splash(){S.sp=1;save();const b=document.createElement('div');b.id='sp';b.innerHTML='<p><b></b></p><div class="st0"></div><strong></strong>';document.body.append(b);
  const E=ERAS.map((e,i)=>[e.a,ERAS[i+1]?.a??2027,ERAC[e.id][0],ERAC[e.id][1],e.name]),t0=performance.now(),D=1500,LONG=2027-ERAS[0].a;let gone=0;const box=b.querySelector('.st0'),y=b.querySelector('b');

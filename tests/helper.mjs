@@ -7,9 +7,9 @@ export const ROOT = path.resolve(import.meta.dirname, '..');
 export const ID = process.env.TITLE || 'japan';
 const DIR = path.join(ROOT, 'dist', ID);
 export const file = f => fs.readFileSync(path.join(DIR, f), 'utf8');
-const INNER = 'EV,ERAS,TERMS,QUIZ,LENS,TITLE,fit,enter,setKid,openWord,ruby,Sv:()=>S';
+const INNER = 'EV,ERAS,TERMS,QUIZ,LENS,PLACE,TITLE,PAIRS,QS,fit,enter,setKid,openWord,ruby,leaveFor,Sv:()=>S,Qz:()=>Qz,streak:n=>{streak=n}';
 
-export function open({reduced = true, url = 'https://example.com/sorede/japan/', referrer} = {}) {
+export function open({reduced = true, url = `https://example.com/sorede/${ID}/`, referrer, session = {}, local = {}} = {}) {
   const errs = [], html = file('index.html').replace(/<script src.*?<\/script>|<link rel.*?>/g, '');
   const dom = new JSDOM(html, {runScripts: 'outside-only', url, referrer, pretendToBeVisual: true}), w = dom.window, d = w.document;
   let io, watched = new Set();
@@ -19,6 +19,8 @@ export function open({reduced = true, url = 'https://example.com/sorede/japan/',
   w.HTMLDialogElement.prototype.close = function () { this.open = false };
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.HTMLElement.prototype.scrollTo = () => {};
+  for (const [k, v] of Object.entries(session)) w.sessionStorage.setItem(k, v);
+  for (const [k, v] of Object.entries(local)) w.localStorage.setItem(k, v);
   w.addEventListener('error', e => errs.push(e.message));
   w.eval(['data.js', 'art.js', 'app.js'].map(file).join('\n').replace(/\}\s*$/, `window.$in={${INNER}};}`));
   const tick = (n = 40) => new Promise(r => setTimeout(r, n));

@@ -29,7 +29,7 @@ function phone(kid) {
 for (const kid of [true, false]) test(kid ? '小学生モード' : '大人モード', async () => {
   const p = phone(kid), pushed = {clicks: 1, opened: true, turned: 0}, still = {clicks: 0, opened: false, turned: 0}, turn = {clicks: 0, opened: false, turned: 1};
   await p.go('all');
-  const card = p.$in.EV.find(v => v.mo && v.i !== p.$in.EV[0].i), sel = `[data-i="${card.i}"]`;
+  const card = p.$in.EV.find(v => (v.mo || v.kd === 'd') && v.i !== p.$in.EV[0].i), sel = `[data-i="${card.i}"]`;
   for (const long of [false, true]) {
     for (const [dx, dy, native] of [[0, 0, true], [0, 12], [3, -20], [8, -29], [2, -9, true]]) assert.deepEqual(await p.drag(p.at(sel, long).querySelector('[data-more]'), dx, dy, native), pushed, `${dx},${dy} ずれて押す`);
     let c = p.at(sel, long); assert.deepEqual(await p.drag(c.querySelector('[data-more]'), 0, -90), long ? still : turn, 'ボタンの上からめくる');

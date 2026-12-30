@@ -3,6 +3,7 @@
   "id": "japan",
   "name": "日本史",
   "yomi": "にほんし",
+  "place": "日本",
   "note": "<ruby>縄文<rt>じょうもん</rt></ruby>から<ruby>令和<rt>れいわ</rt></ruby>まで",
   "description": "縄文から令和までの日本史を、1枚1ネタのカードで縦にめくっておさらいするページ。",
   "color": "#d3261d",
@@ -12,9 +13,10 @@
   "id": "world",
   "name": "世界史",
   "yomi": "せかいし",
-  "note": "<ruby>準備中<rt>じゅんびちゅう</rt></ruby>",
+  "place": "世界",
+  "note": "<ruby>人類<rt>じんるい</rt></ruby>のはじまりから、いままで",
+  "description": "人類のはじまりから、いままでの世界史を、1枚1ネタのカードで縦にめくっておさらいするページ。",
   "color": "#1457e0",
-  "svg": "<ellipse class=\"f1\" cx=\"50\" cy=\"50\" rx=\"42\" ry=\"42\"/><path class=\"s3\" d=\"M8 50H92M50 8Q22 50 50 92M50 8Q78 50 50 92M16 28Q50 42 84 28M16 72Q50 58 84 72\" stroke-width=\"5\"/>",
-  "soon": true
+  "icon": "globe"
  }
 ]

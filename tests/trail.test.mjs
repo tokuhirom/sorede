@@ -27,7 +27,7 @@ test('ガチャ、クイズ、時代のカードからも飛んで戻れる', as
   const p = open(), {d, tap, see, cards} = p;
   await p.go('gacha'); tap('[data-draw]'); await p.tick(60); tap('#feed .hm'); await p.tick(80); await back(p);
   assert.ok(d.querySelector('.gone')); assert.equal(p.mode(), 'gacha');
-  await p.go('quiz'); tap('.qs [data-a]'); tap('#feed .hm'); await p.tick(80); await back(p); assert.ok(d.querySelector('.an'));
+  await p.go('quiz'); tap('.qs [data-a]'); tap('#feed .hm:not([data-out])'); await p.tick(80); await back(p); assert.ok(d.querySelector('.an'));
   await p.go('flow'); see(cards()[3]); tap(cards()[3].querySelector('[data-eh]')); await p.tick(80);
   assert.ok(cards()[0].querySelector('.ans')); see(cards()[0]); await back(p); assert.equal(p.hash(), '#flow');
   assert.deepEqual(p.errs, []);

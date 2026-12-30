@@ -22,7 +22,7 @@ def sentences(d, app, html):
     """ページに出る文を、重なりなしで全部"""
     S = []
     for e in d['eras']:
-        S += [e[k] for k in ('name', 'span', 'who', 'change', 'end', 'next', 'edge', 'ez', 'one')] + [''.join(e['hook'].split('/'))] + [x[0] for x in e['rc']] + e.get('hk', [])[1:3]
+        S += [e[k] for k in ('name', 'span', 'who', 'change', 'end', 'next', 'edge', 'ez', 'one')] + [''.join(e['hook'].split('/'))] + e['hook'].split('/') + [x[0] for x in e['rc']] + e.get('hk', [])[1:3]
         for v in e['ev']:
             S += [v['y'], v['t'], *v['h'], *v['x'].values(), v['ez'], v.get('real', ''), v.get('src', ''), v.get('go', ''), *v.get('old', [])]
             S += [y for x in v.get('th', []) + v.get('mo', []) for y in x] + [y for x in v['n'] for y in x[1:3]]
@@ -50,6 +50,21 @@ class Lex(dict):
         super().__init__((k, v) for k, v in L.items()
                          if len(k) > 1 and (v == '-' or split(k, v)) and KJ.search(k) and not re.search(r'[「」『』()、。]', k))
         self.one = dict(lines('yomi_one.txt'))
+
+
+def merge(a, b):
+    """2つの題材の読みを合わせる。ぶつかれば、あとの題材のほう"""
+    c = Lex.__new__(Lex)
+    dict.__init__(c, {**a, **b})
+    c.one = {**a.one, **b.one}
+    return c
+
+
+def fix(L, path):
+    for l in open(path, encoding='utf-8'):
+        if l.strip() and l[0] != '#':
+            w, y = l.split()
+            (L if len(w) > 1 else L.one)[w] = y
 
 
 def hira(s): return ''.join(chr(ord(c)-96) if 'ァ'<=c<='ヶ' else c for c in s)
@@ -144,7 +159,7 @@ def regex(L):
     return re.compile('|'.join(map(one,sorted(L,key=len,reverse=True))))
 
 
-def build(d, app, html, root):
+def build(d, app, html, root, outer=(), lex=None):
     """kana.js の中身と、文ごとの正しい読み(検査用)を返す。
     文の中で読みが変わる語は、前後の字をふくめた長い鍵にする"""
     S = sentences(d, app, html)
@@ -152,6 +167,11 @@ def build(d, app, html, root):
     R = regex(L)
     bad = []
     A = {s: annotate(s, L, R) for s in S}
+    R2 = regex(lex) if lex else None  # 別の題材のことも書いてある文
+    for s in dict.fromkeys(outer):
+        if KJ.search(s) and s not in A:
+            S.append(s)
+            A[s] = annotate(s, lex, R2)
 
     def truth(s):  # {位置: (長さ, 読み)}
         o = {}
