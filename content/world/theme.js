@@ -14,7 +14,8 @@ const LENS={
  money:['お金','#ffcb1f','#14121a','だれが、もうけた?'],
  food:['食べもの','#0b7a43','#ffffff','何を食べた?'],
  sci:['発明','#0b6472','#ffffff','だれが気づいた?'],
- cul:['文化','#b81d86','#ffffff','何を信じ、つくった?'],
+ cul:['文化','#b81d86','#ffffff','何をつくった?'],
+ rel:['宗教','#cdbbff','#14121a','何を信じた?'],
  dis:['災い','#2b2733','#ffffff','何に苦しんだ?'],
  ppl:['人','#ff7a1a','#14121a','どんな人?'],
  leg:['謎','#3f1fa3','#ffffff','うそ? ほんと?'],
@@ -29,10 +30,10 @@ const PLACE={
  eu:['ヨーロッパ','#1b2a6b','#ffffff','ギリシアから、EUまで','knight'],
  am:['アメリカ・太平洋','#c2410c','#ffffff','インカ、モアイ、合衆国','pyramid2'],
 };
-const HASH={menu:'menu',pick:'pick',zukan:'zukan',flow:'flow',all:'all',yet:'unseen',pol:'states',road:'routes',money:'money',food:'food',sci:'inventions',cul:'culture',dis:'disaster',ppl:'people',leg:'mystery',old:'then-and-now',
+const HASH={menu:'menu',pick:'pick',zukan:'zukan',flow:'flow',all:'all',yet:'unseen',pol:'states',road:'routes',money:'money',food:'food',sci:'inventions',cul:'culture',rel:'religion',dis:'disaster',ppl:'people',leg:'mystery',old:'then-and-now',
  ea:'east-asia',sa:'south-asia',wa:'west-asia',af:'africa',eu:'europe',am:'americas',gacha:'gacha',quiz:'quiz'};
 /* 絵の色は、明るい地のときだけ組み替える */
-const ICONC={money:'--m1:#fff;--m2:#e5352b;',ppl:'--m1:#fff;--m2:#ffe14d;',dis:'--m2:#ff7a1a;--m3:#000;',sa:'--m1:#fff;--m2:#d3261d;'};
+const ICONC={rel:'--m1:#fff;--m2:#7a2bd0;',money:'--m1:#fff;--m2:#e5352b;',ppl:'--m1:#fff;--m2:#ffe14d;',dis:'--m2:#ff7a1a;--m3:#000;',sa:'--m1:#fff;--m2:#d3261d;'};
 const ERAC={hajimari:['#f26a1b','#14121a','mammoth'],bunmei:['#ffcb1f','#14121a','pyramid','--m2:#e5352b;'],kangaeru:['#0b7a43','#fff','sage'],teikoku:['#d3261d','#fff','colosseum'],
  kudakeru:['#3f3c47','#fff','helmet'],choan:['#00747d','#fff','camel'],shonin:['#c01f6c','#fff','knight'],mongol:['#1457e0','#fff','horseman'],
  umi:['#1b2a6b','#fff','caravel'],tsunagaru:['#e0a800','#14121a','globe','--m2:#d3261d;'],ousama:['#6d1f9c','#fff','crown'],kakumei:['#ff6a4d','#14121a','steam'],
@@ -40,8 +41,8 @@ const ERAC={hajimari:['#f26a1b','#14121a','mammoth'],bunmei:['#ffcb1f','#14121a'
 const RULE={hito:'国のない時代',kawa:'町と、国のはじまり',teikoku:'皇帝の帝国',michi:'商人と、道の時代',umi:'王と、海の時代',kokka:'国民と、植民地の時代',minna:'国ぐにが集まる時代'};
 
 // 1字の国の名が、ほかの語の中の字と取りちがえられないように
-const NOTWORD=['孔明','清教徒','漢字','漢方薬','武漢','元寇','元日','元気','元素','地元','元年','元の人','元外交','字の元','発明','説明','不明','文明','証明','明日','明暦','明治','明るい','明かり','夜明','天明','明らか','日清','大秦','北魏','マリー','マリンチェ','マリア','ソマリア','国民議会'];
+const NOTWORD=['孔明','清教徒','清らか','漢字','漢方薬','武漢','元寇','元日','元気','元素','地元','元年','元の人','元外交','字の元','発明','説明','不明','文明','証明','明日','明暦','明治','明るい','明かり','夜明','天明','明らか','日清','大秦','北魏','マリー','マリンチェ','マリア','ソマリア','国民議会'];
 // 切り口えらびの絵
-const LICO={pol:'crown',road:'ship2',money:'coin',food:'corn',sci:'bulb',cul:'brush',dis:'volcano',ppl:'crownq',leg:'q',old:'book',all:'scroll'};
+const LICO={pol:'crown',road:'ship2',money:'coin',food:'corn',sci:'bulb',cul:'brush',rel:'candle',dis:'volcano',ppl:'crownq',leg:'q',old:'book',all:'scroll'};
 // 「どこかから始める」の出発点
 const START=[2,19,31,37,51,61,89,100,113,118,127,139,146,160,171,181,195,206,226,233,265,268];

@@ -53,12 +53,22 @@ def heading_chars(d, app, html):
     return s + ''.join(outer(d))
 
 
+def near_text(d):
+    """「このころ日本では?」の画面に出る文"""
+    n = d['pairs'].get('near')
+    if not n:
+        return []
+    at = d['pairs']['place'][n['t']]
+    return ([n['none'], f'このころ、{at}では?'] + [y for c in n['c'].values() for y in c[:2]]
+            + [y for v in d['by'].values() for y in (f"{at}は{v['j'][0] or '?'}", f"{at}は、{v['j'][0].replace('〜', 'から')}時代。")])
+
+
 def outer(d):
     """別の題材のことも書いてある文: 対比クイズと、別の題材へのヒキ"""
     p = d['pairs']
     ev = [e for k in ('same', 'like', 'tf') for x in p[k] for e in (x['a'], x['b'])]
     return ([x['w'] for k in ('same', 'like', 'tf') for x in p[k]] + [x['q'] for x in p['tf']] + [e[k] for e in ev for k in ('n', 'y', 'c') if k in e]
-            + [e['name'] for e in p['eras']] + [*p['names'].values(), *p['place'].values()] + [y for v in d['by'].values() for x in v.get('o', []) for y in x[2:4]])
+            + near_text(d) + [f'{n}へもどる' for n in p['names'].values()] + [e['name'] for e in p['eras']] + [*p['names'].values(), *p['place'].values()] + [y for v in d['by'].values() for x in v.get('o', []) for y in x[2:4]])
 
 
 def subject(t, d, lex, out, top):
@@ -112,6 +122,19 @@ def main():
                 assert x[1] in D[x[0]]['by'], f"{t['name']} {v['i']} {v['t']}: 別の題材のヒキの先がない {x}"
         d['pairs'] = dict(P, me=t['id'])
         d['picon'] = {e['m']: D[e['t']]['icons'][e['m']] for k in ('same', 'like', 'tf') for x in P[k] for e in (x['a'], x['b']) if e['t'] != t['id']}
+        path = os.path.join(root(t), 'nearby.txt')
+        if os.path.exists(path):
+            to = re.search(r'^title: (\S+)', read(path), re.M)[1]
+            near, to, none, used = content.nearby(path, {k: x['by'] for k, x in D.items()}, t['id'], D[to]['eras'])
+            for i, x in near.items():
+                d['by'][i]['j'] = x
+            there = {i: D[to]['by'][i] for i in sorted(used)}
+            d['pairs']['near'] = dict(t=to, none=none, c={i: [v['y'], v['t'], v['m'], v.get('kd', '')] for i, v in there.items()})
+            d['picon'].update({v['m']: D[to]['icons'][v['m']] for v in there.values()})
+    for t in titles:
+        d = D[t['id']]
+        for v in d['by'].values():
+            del v['k']
         subject(t, d, lex, f"{a.out}/{t['id']}", not a.alone)
     tiles = [tile(t, D[t['id']]['icons']) for t in titles]
     if not a.alone:

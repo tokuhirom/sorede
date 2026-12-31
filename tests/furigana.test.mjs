@@ -47,3 +47,8 @@ for (const kid of [true, false]) test(kid ? '小学生モード' : '大人モー
   assert.deepEqual([...wrong], [], '読みがちがう');
   assert.deepEqual(p.errs, []);
 });
+
+test('読みは、全部ひらがな', () => {
+  const bad = Object.entries(TRUE).filter(([s]) => !s.includes('龥')).flatMap(([s, g]) => g.filter(x => !/^[ぁ-んー]+$/.test(x[2])).map(x => `${s.slice(x[0], x[0] + x[1])} ${x[2]} ← ${s.slice(0, 30)}`));
+  assert.deepEqual(bad, []);
+});
