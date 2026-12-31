@@ -14,15 +14,16 @@ const LENS={
  tax:['税','#ffcb1f','#14121a','何を納めた?'],
  world:['外国','#1457e0','#ffffff','どうつながった?'],
  cul:['文化','#b81d86','#ffffff','何をつくった?'],
+ rel:['宗教','#cdbbff','#14121a','何を信じた?'],
  dis:['災い','#2b2733','#ffffff','何に苦しんだ?'],
  ppl:['人','#ff7a1a','#14121a','どんな人?'],
  leg:['謎','#3f1fa3','#ffffff','うそ? ほんと?'],
  old:['今昔','#0b6472','#ffffff','習ったのとちがう?'],
 };
 const PLACE={}; // 場所の切り口。日本史では使わない
-const HASH={menu:'menu',pick:'pick',zukan:'zukan',flow:'flow',all:'all',yet:'unseen',pol:'politics',land:'land',tax:'tax',world:'world',cul:'culture',dis:'disaster',ppl:'people',leg:'mystery',old:'then-and-now',gacha:'gacha',quiz:'quiz'};
+const HASH={menu:'menu',pick:'pick',zukan:'zukan',flow:'flow',all:'all',yet:'unseen',pol:'politics',land:'land',tax:'tax',world:'world',cul:'culture',rel:'religion',dis:'disaster',ppl:'people',leg:'mystery',old:'then-and-now',gacha:'gacha',quiz:'quiz'};
 /* 絵の色は、明るい地のときだけ組み替える */
-const ICONC={tax:'--m1:#fff;--m2:#e5352b;',ppl:'--m1:#fff;--m2:#ffe14d;',dis:'--m2:#ff7a1a;--m3:#000;'};
+const ICONC={rel:'--m1:#fff;--m2:#7a2bd0;',tax:'--m1:#fff;--m2:#e5352b;',ppl:'--m1:#fff;--m2:#ffe14d;',dis:'--m2:#ff7a1a;--m3:#000;'};
 const ERAC={jomon:['#f26a1b','#14121a','pot'],yayoi:['#ffcb1f','#14121a','rice','--m2:#e5352b;'],kofun:['#0b7a43','#fff','kofun'],asuka:['#6d1f9c','#fff','pagoda'],
  nara:['#d3261d','#fff','lotus'],heian:['#c01f6c','#fff','cart'],kamakura:['#1b2a6b','#fff','helmet'],muromachi:['#00747d','#fff','hall'],
  sengoku:['#26222e','#fff','fire','--m1:#ff4b2b;'],azuchi:['#e0a800','#14121a','castle','--m2:#d3261d;'],edo:['#1457e0','#fff','bigwave'],meiji:['#a31a2b','#fff','train'],
@@ -31,6 +32,6 @@ const RULE={mura:'ムラとクニ',court:'天皇と貴族',samurai:'武士',stat
 
 const NOTWORD=['外国人','中国人','蝦夷地']; // 「国人」と取りちがえない
 // 切り口えらびの絵
-const LICO={pol:'seal',land:'rice',tax:'bale',world:'ship',cul:'brush',dis:'fire',ppl:'face',leg:'oni',old:'book',all:'scroll'};
+const LICO={pol:'seal',land:'rice',tax:'bale',world:'ship',cul:'brush',rel:'torii',dis:'fire',ppl:'face',leg:'oni',old:'book',all:'scroll'};
 // 「どこかから始める」の出発点
 const START=[66,263,251,254,24,39,69,95,106,124,160,169,182,218];
